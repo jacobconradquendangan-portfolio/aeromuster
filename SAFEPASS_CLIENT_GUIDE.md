@@ -135,7 +135,7 @@ Settings includes demonstration controls for:
 - Incoming mock SOS request list when viewing Settings as the alert administrator
 - Resetting prototype data
 
-The alert preference does not subscribe the device to a live notification service. When the alert-administrator view is active, Settings shows mock SOS calls and assistance requests submitted from the passenger flow, including their simulated status. This list is shared only within the current app session; it does not sync across devices, place calls, or send messages. SOS requests do not persist across a page reload.
+The alert preference does not subscribe the device to a live notification service. When the alert-administrator view is active, Settings shows mock SOS calls and assistance requests submitted from the passenger flow, including their simulated status. Open tabs of SafePass in the same browser sync these requests while at least one tab remains open. They do not sync across devices, place calls, or send messages, and they do not persist after all tabs are closed or the app is reset.
 
 ### Alert administrator console
 

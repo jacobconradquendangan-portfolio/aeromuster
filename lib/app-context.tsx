@@ -55,6 +55,59 @@ export type NewSosInput = {
 };
 
 type SosState = { open: boolean; categoryId?: string };
+type SosSyncMessage =
+  | { type: "snapshot-request" }
+  | { type: "snapshot"; requests: SosRequest[] }
+  | { type: "upsert"; request: SosRequest }
+  | { type: "clear" };
+
+function isSosRequest(value: unknown): value is SosRequest {
+  if (!value || typeof value !== "object") return false;
+  const request = value as Record<string, unknown>;
+  return (
+    typeof request.id === "string" &&
+    typeof request.ref === "string" &&
+    typeof request.categoryId === "string" &&
+    typeof request.categoryLabel === "string" &&
+    typeof request.routedTo === "string" &&
+    typeof request.description === "string" &&
+    typeof request.location === "string" &&
+    typeof request.notifyContact === "boolean" &&
+    (request.channel === "call" || request.channel === "message") &&
+    typeof request.createdAt === "string" &&
+    (request.status === "received" ||
+      request.status === "acknowledged" ||
+      request.status === "assigned" ||
+      request.status === "cancelled")
+  );
+}
+
+function parseSosSyncMessage(value: unknown): SosSyncMessage | null {
+  if (!value || typeof value !== "object") return null;
+  const message = value as Record<string, unknown>;
+
+  if (message.type === "snapshot-request" || message.type === "clear") {
+    return { type: message.type };
+  }
+  if (message.type === "upsert" && isSosRequest(message.request)) {
+    return { type: "upsert", request: message.request };
+  }
+  if (
+    message.type === "snapshot" &&
+    Array.isArray(message.requests) &&
+    message.requests.every(isSosRequest)
+  ) {
+    return { type: "snapshot", requests: message.requests };
+  }
+  return null;
+}
+
+function upsertSosRequest(requests: SosRequest[], nextRequest: SosRequest): SosRequest[] {
+  const exists = requests.some((request) => request.id === nextRequest.id);
+  return exists
+    ? requests.map((request) => (request.id === nextRequest.id ? nextRequest : request))
+    : [nextRequest, ...requests];
+}
 
 type AppState = {
   notices: Notice[];
@@ -75,6 +128,7 @@ type AppState = {
   profileStorageError: string | null;
   updateProfile: (profile: PassengerProfile) => Promise<void>;
   sosRequests: SosRequest[];
+  sosCrossTabSyncAvailable: boolean;
   createSosRequest: (input: NewSosInput) => SosRequest;
   cancelSosRequest: (id: string) => void;
   sosOpen: boolean;
@@ -114,8 +168,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [profileReady, setProfileReady] = useState(false);
   const [profileStorageError, setProfileStorageError] = useState<string | null>(null);
   const [sosRequests, setSosRequests] = useState<SosRequest[]>([]);
+  const [sosCrossTabSyncAvailable, setSosCrossTabSyncAvailable] = useState(false);
   const [sosState, setSosState] = useState<SosState>({ open: false });
   const timers = useRef<number[]>([]);
+  const sosRequestsRef = useRef(sosRequests);
+  const sosChannel = useRef<BroadcastChannel | null>(null);
 
   useEffect(() => {
     document.documentElement.classList.toggle("large-text", settings.largeText);
@@ -145,6 +202,41 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
     return () => {
       active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (typeof BroadcastChannel === "undefined") return;
+
+    const channel = new BroadcastChannel("safepass-sos-requests");
+    sosChannel.current = channel;
+    setSosCrossTabSyncAvailable(true);
+    channel.onmessage = (event: MessageEvent<unknown>) => {
+      const message = parseSosSyncMessage(event.data);
+      if (!message) return;
+
+      if (message.type === "snapshot-request") {
+        channel.postMessage({ type: "snapshot", requests: sosRequestsRef.current });
+      } else if (message.type === "snapshot") {
+        const merged = message.requests.reduce(upsertSosRequest, sosRequestsRef.current);
+        sosRequestsRef.current = merged;
+        setSosRequests(merged);
+      } else if (message.type === "upsert") {
+        const updated = upsertSosRequest(sosRequestsRef.current, message.request);
+        sosRequestsRef.current = updated;
+        setSosRequests(updated);
+      } else {
+        timers.current.forEach((timer) => window.clearTimeout(timer));
+        timers.current = [];
+        sosRequestsRef.current = [];
+        setSosRequests([]);
+      }
+    };
+    channel.postMessage({ type: "snapshot-request" });
+
+    return () => {
+      channel.close();
+      sosChannel.current = null;
     };
   }, []);
 
@@ -233,20 +325,34 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const scheduleStatus = useCallback((id: string, status: SosStatus, delay: number) => {
     const timer = window.setTimeout(() => {
-      setSosRequests((list) =>
-        list.map((request) =>
-          request.id === id && request.status !== "cancelled" ? { ...request, status } : request,
-        ),
-      );
+      const request = sosRequestsRef.current.find((item) => item.id === id);
+      if (request && request.status !== "cancelled") {
+        const updated = { ...request, status };
+        sosRequestsRef.current = upsertSosRequest(sosRequestsRef.current, updated);
+        setSosRequests(sosRequestsRef.current);
+        sosChannel.current?.postMessage({ type: "upsert", request: updated });
+      }
     }, delay);
     timers.current.push(timer);
+  }, []);
+
+  const publishSosRequest = useCallback((request: SosRequest) => {
+    sosRequestsRef.current = upsertSosRequest(sosRequestsRef.current, request);
+    setSosRequests(sosRequestsRef.current);
+    sosChannel.current?.postMessage({ type: "upsert", request });
+  }, []);
+
+  const clearSosRequests = useCallback(() => {
+    sosRequestsRef.current = [];
+    setSosRequests([]);
+    sosChannel.current?.postMessage({ type: "clear" });
   }, []);
 
   const createSosRequest = useCallback(
     (input: NewSosInput): SosRequest => {
       const category = sosCategories.find((item) => item.id === input.categoryId) ?? sosCategories[5];
       const request: SosRequest = {
-        id: `sos-${Date.now()}`,
+        id: `sos-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
         ref: reference(),
         categoryId: category.id,
         categoryLabel: category.label,
@@ -258,21 +364,18 @@ export function AppProvider({ children }: { children: ReactNode }) {
         createdAt: stamp(),
         status: "received",
       };
-      setSosRequests((list) => [request, ...list]);
+      publishSosRequest(request);
       scheduleStatus(request.id, "acknowledged", 4200);
       scheduleStatus(request.id, "assigned", 9500);
       return request;
     },
-    [scheduleStatus],
+    [publishSosRequest, scheduleStatus],
   );
 
   const cancelSosRequest = useCallback((id: string) => {
-    setSosRequests((list) =>
-      list.map((request) =>
-        request.id === id ? { ...request, status: "cancelled" as const } : request,
-      ),
-    );
-  }, []);
+    const request = sosRequestsRef.current.find((item) => item.id === id);
+    if (request) publishSosRequest({ ...request, status: "cancelled" });
+  }, [publishSosRequest]);
 
   const openSos = useCallback((categoryId?: string) => {
     setSosState({ open: true, categoryId });
@@ -291,7 +394,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setSettings(defaultSettings);
     setTheme("light");
     setRole("passenger");
-    setSosRequests([]);
+    clearSosRequests();
     setSosState({ open: false });
     try {
       await savePassengerProfile(defaultPassengerProfile);
@@ -301,7 +404,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       setProfileStorageError("Could not reset the saved profile. Please try again.");
       throw error;
     }
-  }, []);
+  }, [clearSosRequests]);
 
   const unread = notices.filter((notice) => !notice.read).length;
 
@@ -325,6 +428,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       profileStorageError,
       updateProfile,
       sosRequests,
+      sosCrossTabSyncAvailable,
       createSosRequest,
       cancelSosRequest,
       sosOpen: sosState.open,
@@ -351,6 +455,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       profileStorageError,
       updateProfile,
       sosRequests,
+      sosCrossTabSyncAvailable,
       createSosRequest,
       cancelSosRequest,
       sosState,

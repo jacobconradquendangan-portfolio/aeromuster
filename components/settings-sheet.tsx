@@ -68,6 +68,7 @@ export default function SettingsSheet({ open, onClose }: { open: boolean; onClos
     role,
     setRole,
     sosRequests,
+    sosCrossTabSyncAvailable,
     resetDemoData,
   } = useApp();
   const [confirmReset, setConfirmReset] = useState(false);
@@ -185,7 +186,11 @@ export default function SettingsSheet({ open, onClose }: { open: boolean; onClos
               </div>
             )}
             <p className="mt-2 text-[9.5px] leading-relaxed text-[var(--sp-subtle)]">
-              Demo only: this list is shared in the current app session. No call or message is sent.
+              Demo only:{" "}
+              {sosCrossTabSyncAvailable
+                ? "requests sync between open tabs in this browser."
+                : "requests sync only in this tab because cross-tab messaging is unavailable."}{" "}
+              No call or message is sent.
             </p>
           </section>
         )}

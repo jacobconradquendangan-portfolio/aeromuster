@@ -894,6 +894,7 @@ function ChatSheet({
   const [value, setValue] = useState("");
   const [thinking, setThinking] = useState(false);
   const [commandMenuOpen, setCommandMenuOpen] = useState(false);
+  const [quickPromptsVisible, setQuickPromptsVisible] = useState(true);
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const nextId = useRef(1);
@@ -1126,6 +1127,7 @@ function ChatSheet({
     setThinking(false);
     setValue("");
     setCommandMenuOpen(false);
+    setQuickPromptsVisible(true);
     setMessages([initialMessage(displayName)]);
   }
 
@@ -1158,23 +1160,39 @@ function ChatSheet({
         )
         .slice(0, 6)
     : [];
+  const quickPromptsExpanded = !commandMenuOpen && quickPromptsVisible;
 
   return (
     <Sheet open={open} onClose={onClose} title="SafePass Assistant" subtitle="Offline safety guide · not a live operator">
       <div className="flex h-[58dvh] flex-col">
-        <div className="mb-2 flex items-center justify-between">
+        <div className="mb-2 flex items-center justify-between gap-2">
           <button
             type="button"
             onClick={() => setCommandMenuOpen((current) => !current)}
             aria-expanded={commandMenuOpen}
-            className="rounded-full border border-[var(--sp-brand-line)]/50 px-2.5 py-1 text-[10.5px] font-semibold text-[var(--sp-brand-ink)] active:scale-95"
+            className="inline-flex w-[96px] shrink-0 items-center justify-center rounded-full border border-[var(--sp-brand-line)]/50 px-2.5 py-1 text-center text-[10.5px] font-semibold whitespace-nowrap text-[var(--sp-brand-ink)] active:scale-95"
           >
             {commandMenuOpen ? "Hide commands" : "Commands"}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              if (quickPromptsExpanded) {
+                setQuickPromptsVisible(false);
+              } else {
+                setCommandMenuOpen(false);
+                setQuickPromptsVisible(true);
+              }
+            }}
+            aria-expanded={quickPromptsExpanded}
+            className="inline-flex w-[140px] shrink-0 items-center justify-center rounded-full border border-[var(--sp-line-strong)] px-2.5 py-1 text-center text-[10.5px] whitespace-nowrap text-[var(--sp-muted)] active:scale-95"
+          >
+            {quickPromptsExpanded ? "Hide quick actions" : "Show quick actions"}
           </button>
           <button
             type="button"
             onClick={reset}
-            className="rounded-full border border-[var(--sp-line-strong)] px-2.5 py-1 text-[10.5px] text-[var(--sp-muted)] active:scale-95"
+            className="shrink-0 rounded-full border border-[var(--sp-line-strong)] px-2.5 py-1 text-[10.5px] text-[var(--sp-muted)] active:scale-95"
           >
             New chat
           </button>
@@ -1330,8 +1348,11 @@ function ChatSheet({
               </details>
             ))}
           </div>
-        ) : (
-          <div className="no-scrollbar -mx-1 flex gap-1.5 overflow-x-auto pb-3">
+        ) : quickPromptsExpanded ? (
+          <div
+            id="chat-quick-prompts"
+            className="no-scrollbar -mx-1 flex gap-1.5 overflow-x-auto pb-3 md:flex-wrap md:overflow-visible"
+          >
             {quickPrompts.map((prompt) => (
               <button
                 key={prompt}
@@ -1343,7 +1364,7 @@ function ChatSheet({
               </button>
             ))}
           </div>
-        )}
+        ) : null}
 
         {commandSuggestions.length > 0 && (
           <div
