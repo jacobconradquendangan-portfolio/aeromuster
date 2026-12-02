@@ -1165,12 +1165,12 @@ function ChatSheet({
   return (
     <Sheet open={open} onClose={onClose} title="SafePass Assistant" subtitle="Offline safety guide · not a live operator">
       <div className="flex h-[58dvh] flex-col">
-        <div className="mb-2 flex items-center justify-between gap-2">
+        <div className="mb-2 flex items-center justify-between gap-1">
           <button
             type="button"
             onClick={() => setCommandMenuOpen((current) => !current)}
             aria-expanded={commandMenuOpen}
-            className="inline-flex w-[96px] shrink-0 items-center justify-center rounded-full border border-[var(--sp-brand-line)]/50 px-2.5 py-1 text-center text-[10.5px] font-semibold whitespace-nowrap text-[var(--sp-brand-ink)] active:scale-95"
+            className="inline-flex w-[88px] shrink-0 items-center justify-center rounded-full border border-[var(--sp-brand-line)]/50 px-1.5 py-1 text-center text-[10.5px] font-semibold whitespace-nowrap text-[var(--sp-brand-ink)] active:scale-95 sm:w-[96px] sm:px-2.5"
           >
             {commandMenuOpen ? "Hide commands" : "Commands"}
           </button>
@@ -1186,12 +1186,9 @@ function ChatSheet({
             }}
             aria-expanded={quickPromptsExpanded}
             aria-label={quickPromptsExpanded ? "Hide quick actions" : "Show quick actions"}
-            className="inline-flex w-[76px] shrink-0 items-center justify-center rounded-full border border-[var(--sp-line-strong)] px-1.5 py-1 text-center text-[10.5px] whitespace-nowrap text-[var(--sp-muted)] active:scale-95 sm:w-[140px] sm:px-2.5"
+            className="inline-flex w-[114px] shrink-0 items-center justify-center rounded-full border border-[var(--sp-line-strong)] px-1.5 py-1 text-center text-[10.5px] whitespace-nowrap text-[var(--sp-muted)] active:scale-95 sm:w-[140px] sm:px-2.5"
           >
-            <span className="sm:hidden">{quickPromptsExpanded ? "Hide" : "Show"}</span>
-            <span className="hidden sm:inline">
-              {quickPromptsExpanded ? "Hide quick actions" : "Show quick actions"}
-            </span>
+            {quickPromptsExpanded ? "Hide quick actions" : "Show quick actions"}
           </button>
           <button
             type="button"
