@@ -40,13 +40,24 @@ const filters: { id: PinCategory; label: string }[] = [
   { id: "exits", label: "Exits" },
 ];
 
-function SpotParamWatcher({ onSpot }: { onSpot: (id: string) => void }) {
+function SpotParamWatcher({
+  onSpot,
+  onFloor,
+}: {
+  onSpot: (id: string) => void;
+  onFloor: (id: FloorId) => void;
+}) {
   const params = useSearchParams();
   const spot = params.get("spot");
+  const floor = params.get("floor");
 
   useEffect(() => {
     if (spot) onSpot(spot);
   }, [spot, onSpot]);
+
+  useEffect(() => {
+    if (floor === "12" || floor === "3") onFloor(floor);
+  }, [floor, onFloor]);
 
   return null;
 }
@@ -176,7 +187,7 @@ export default function MapPage() {
   return (
     <main className="page-rise">
       <Suspense fallback={null}>
-        <SpotParamWatcher onSpot={openSpot} />
+        <SpotParamWatcher onSpot={openSpot} onFloor={setFloorId} />
       </Suspense>
 
       <Header title="Airport Emergency Map" right="settings" />

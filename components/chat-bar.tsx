@@ -4,7 +4,14 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import Sheet from "@/components/sheet";
 import { AlertTriangle, ArrowLeftIcon, PlusIcon, RobotIcon, SendIcon } from "@/components/icons";
-import { emergencyServices, governmentServices, navSpots } from "@/lib/data";
+import {
+  emergencyServices,
+  governmentServices,
+  mapFloors,
+  mapPins,
+  navSpots,
+  type FloorId,
+} from "@/lib/data";
 
 type ChatLink = { href: string; label: string };
 
@@ -44,6 +51,8 @@ type Intent = {
 };
 
 const quickPrompts = [
+  "SOS",
+  "Evacuation steps",
   "All gates",
   "App features",
   "App tutorial",
@@ -286,7 +295,7 @@ const allGatesPattern = [
 ];
 
 /* Built from navSpots so the answer stays in step with the gates on the map. */
-function gateOverview(): ChatSection[] {
+function gateOverview(inTagalog = false): ChatSection[] {
   const levels = [...new Set(gateSpots.map((spot) => spot.level))];
   return levels.map((level) => {
     const onLevel = gateSpots.filter((spot) => spot.level === level);
@@ -295,12 +304,201 @@ function gateOverview(): ChatSection[] {
     const label = numbers.length > 1 ? "Gates" : "Gate";
     return {
       label: `${level} · ${wing}`,
-      text: `${label} ${numbers.join(", ")}`,
+      text: inTagalog
+        ? `${label === "Gates" ? "Mga gate" : "Gate"} ${numbers.join(", ")}`
+        : `${label} ${numbers.join(", ")}`,
     };
   });
 }
 
 const allServices = [...emergencyServices, ...governmentServices];
+const tagalogMarkers =
+  /\b(?:ano|paano|saan|nasaan|nasa|sunog|usok|lindol|lumikas|paglikas|tulong|bagahe|pulis|palapag|banyo|salamat|kumusta)\b/i;
+const spellingFixes: [RegExp, string][] = [
+  [/\bnearst\b/g, "nearest"],
+  [/\bmedcal\b|\bmedicle\b/g, "medical"],
+  [/\bevacuat(?:e|ion)\b/g, "evacuation"],
+  [/\bbagggae\b/g, "baggage"],
+  [/\bearthqake\b/g, "earthquake"],
+  [/\bhotlne\b/g, "hotline"],
+  [/\baccesibility\b/g, "accessibility"],
+];
+const tagalogPhrases: [RegExp, string][] = [
+  [/\b(?:nasaan|saan)\s+(?:ang\s+)?(?:pinakamalapit na\s+)?(?:labasan|exit)\b/g, "nearest exit"],
+  [/\b(?:sunog|nasusunog)\b/g, "fire"],
+  [/\busok\b/g, "smoke"],
+  [/\b(?:lindol|lumilindol|yanig)\b/g, "earthquake"],
+  [/\b(?:lumikas|paglikas)\b/g, "evacuation"],
+  [/\b(?:kailangan ko ng tulong|tulong po)\b/g, "help me"],
+  [/\b(?:nasaktan|may sakit)\b/g, "medical help"],
+  [/\b(?:pulis|ninakaw|nakawan)\b/g, "police"],
+  [/\b(?:nawalang bagahe|nawawala ang bagahe)\b/g, "lost baggage"],
+  [/\b(?:nawawalang gamit|nawawala ang gamit)\b/g, "lost baggage"],
+  [/\b(?:nawawala ang anak|nawawala ang bata)\b/g, "lost child"],
+  [/\b(?:nasaan|saan)\s+(?:ang\s+)?gate\b/g, "where is gate"],
+  [/\b(?:nasaan|saan)\s+(?:ang\s+)?(?:mga|lahat ng)\s+gate\b/g, "all gates"],
+  [/\b(?:nasaan|saan)\s+(?:ang\s+)?(?:clinic|klinika)\b/g, "medical clinic"],
+  [/\bano ang magagawa ng (?:app|safepass)\b/g, "what can the app do"],
+  [/\bpaano gamitin (?:ang )?(?:app|safepass)\b/g, "how do i use the app"],
+  [/\b(?:banyo|palikuran)\b/g, "restroom"],
+  [/\bnumero ng emergency\b/g, "emergency number"],
+  [/\b(?:una|unang)\s+palapag\b/g, "level 1"],
+  [/\b(?:ikalawa|ikalawang|pangalawa|pangalawang)\s+palapag\b/g, "level 2"],
+  [/\b(?:ikatlo|ikatlong|pangatlo|pangatlong)\s+palapag\b/g, "level 3"],
+];
+
+const tagalogReplies: Record<string, string> = {
+  sos: "Kung may agarang panganib, lumapit agad sa airport staff o marshal. Ang SOS sa demo na ito ay simulation lang; walang alert o tawag na ipinapadala.",
+  fire: "Sa sunog o usok, sundin ang mga announcement at marshal. Iwan ang bagahe, gamitin ang hagdan at huwag gumamit ng elevator. Sa demo na ito, hindi totoong nakakatawag ang hotline.",
+  earthquake: "Sa lindol, yumuko, sumilong sa matibay na mesa at kumapit. Lumayo sa salamin. Kapag tumigil ang pagyanig, sundin ang staff at gumamit ng hagdan.",
+  evacuation: "Iwan ang mga gamit, sundin ang exit signs at gamitin ang hagdan—huwag ang elevator o escalator. Pumunta sa Assembly Area C kung doon kayo itinuturo ng airport staff.",
+  medical: "Humingi agad ng tulong sa marshal o airport staff. Kung walang malay o hindi humihinga ang tao, sabihin iyon kaagad. Fictional ang hotline sa demo na ito at walang tawag na ginagawa.",
+  police: "Ipaalam agad sa marshal o PNP Airport Police ang krimen o panganib. Ibigay ang oras, lugar at detalye. Demo lamang ang numerong nakalista; hindi ito totoong linya.",
+  suspicious: "Huwag hawakan ang kahina-hinalang bagay. Lumayo at ipaalam agad sa marshal o security staff. Huwag gumamit ng cellphone malapit dito.",
+  "lost-person": "Ipaalam agad sa marshal o PNP desk ang nawawalang tao. Ibigay ang itsura at huling lokasyon; humingi rin ng tulong sa information desk.",
+  baggage: "Ang Lost & Found ay nasa Level 1, Arrivals, katabi ng information desk. Ihanda ang baggage tag at valid ID. Para sa checked bag, makipag-ugnayan sa airline.",
+  hotlines: "Fictional placeholder ang lahat ng numerong ito sa demo at hindi sila nakakonekta sa totoong ahensya. Buksan ang Services para makita ang listahan.",
+  tutorial: "Ganito ang mabilis na paggamit ng SafePass.",
+  features: "Narito ang mga pangunahing feature ng SafePass.",
+  flight: "Wala akong live flight data. Tingnan ang flight board o app ng airline. May gabay sa rebooking at karapatan ng pasahero sa Recovery Plan.",
+  recovery: "Tinutulungan ka ng Recovery Plan sa mga susunod na hakbang pagkatapos ng insidente, kabilang ang pag-uulat, rebooking at accommodation.",
+  facilities: "Nasa Level 1 ang maraming pasilidad, kabilang ang washroom at information desk. Gamitin ang Explore o mapa para maghanap.",
+  accessibility: "Humingi ng wheelchair o staff assistance sa information desk o sa airline. Sa emergency, sundin ang gabay ng airport staff.",
+  app: "Gumagana offline ang Emergency Map, Evacuation steps at hotline guide kapag nabuksan na. Gamitin ang gear icon para sa text size, notifications at dark theme.",
+  mock: "Demo build ito: hindi totoong numero ang hotlines at simulation lang ang SOS. Walang alert o tawag na ipinapadala.",
+  greeting: "Kumusta! Makakatulong ako sa mga gate, evacuation, medical help, hotlines at paggamit ng SafePass. Ano ang kailangan mo?",
+  thanks: "Walang anuman. Nasa isang tap lang ang SOS at Emergency Map kung kailangan mo.",
+  bye: "Ingat. Nariyan pa rin ang Emergency Map, Evacuation steps at Services kung kailangan mo.",
+  capabilities: "Offline safety guide ito para sa gates, evacuation, pasilidad, hotlines at recovery. Hindi ako nakakakita ng live flights o CCTV at hindi ako real operator.",
+  gate: "Para sa direksyon, piliin ang gate o destination sa Navigate. Ipinapakita ng Emergency Map ang exits ayon sa level.",
+};
+
+const tagalogFollowUps: Record<string, string> = {
+  fire: "Kung makapal ang usok, manatiling mababa. Huwag bumalik para sa bagahe at huwag pumasok muli hangga't walang pahintulot ng marshal.",
+  medical: "Kung walang malay o hindi humihinga ang tao, sabihin agad ito sa staff para makapagdala sila ng kinakailangang tulong.",
+};
+const tagalogSections: Record<string, ChatSection[]> = {
+  features: [
+    { label: "Home", text: "SOS button, airport notices at mabilis na actions." },
+    {
+      label: "Explore & Navigate",
+      text: "Maghanap ng gate, check-in, clinic, Lost & Found at transport; sundan ang directions.",
+    },
+    {
+      label: "Emergency Map",
+      text: "Tingnan ang exits, fire equipment, AED at Assembly Area C ayon sa level.",
+    },
+    {
+      label: "Evacuation & Recovery",
+      text: "Mga hakbang para sa emergency at mga dapat gawin pagkatapos ng insidente.",
+    },
+    {
+      label: "Alerts & Services",
+      text: "Mga notice at service contacts. Fictional ang hotline numbers sa demo.",
+    },
+    {
+      label: "Profile & Settings",
+      text: "Saved contacts, requests, text size, notifications at dark theme.",
+    },
+  ],
+  tutorial: [
+    { label: "1. Home", text: "Tingnan ang notices, magtanong sa assistant o pumili ng feature." },
+    { label: "2. Hanapin ang lugar", text: "Gamitin ang Explore para mag-browse o Navigate para sa direksyon." },
+    {
+      label: "3. Safety resources",
+      text: "Buksan ang Emergency Map, piliin ang level at tingnan ang exits, AED o assembly area.",
+    },
+    {
+      label: "4. Kapag may emergency",
+      text: "Unahin ang airport staff at announcements. Naka-simulate lang ang SOS sa demo.",
+    },
+    {
+      label: "5. Humingi ng suporta",
+      text: "Tingnan ang Alerts, Services at Recovery. Fictional ang demo hotline numbers.",
+    },
+    {
+      label: "6. I-personalize ang app",
+      text: "Nasa Profile ang saved contact at requests. Sa Settings, baguhin ang text size, notifications at theme.",
+    },
+  ],
+};
+
+function normalizeChatInput(raw: string): string {
+  let input = raw
+    .toLowerCase()
+    .replace(/[’‘]/g, "'")
+    .replace(/\s+/g, " ")
+    .trim();
+
+  for (const [pattern, replacement] of spellingFixes) {
+    input = input.replace(pattern, replacement);
+  }
+  for (const [pattern, replacement] of tagalogPhrases) {
+    input = input.replace(pattern, replacement);
+  }
+  return input;
+}
+
+function floorFromInput(input: string): FloorId | null {
+  if (/^[123]$/.test(input)) return input === "3" ? "3" : "12";
+  if (/\b(?:level|floor|l)\s*1\s*(?:&|and|to|\/|-)\s*2\b/.test(input)) return "12";
+
+  const match = input.match(
+    /\b(?:level|floor|l)\s*(1|2|3|one|two|three)\b|\b(first|second|third)\s+(?:floor|level)\b/,
+  );
+  const rawLevel = match?.[1];
+  const level =
+    rawLevel === "three" || match?.[2] === "third"
+      ? "3"
+      : rawLevel === "two" || match?.[2] === "second"
+        ? "2"
+        : rawLevel === "one" || match?.[2] === "first"
+          ? "1"
+          : rawLevel ?? null;
+  return level === "1" || level === "2" ? "12" : level === "3" ? "3" : null;
+}
+
+function isExitQuestion(input: string): boolean {
+  return /\b(?:exit|exits|labasan)\b/.test(input);
+}
+
+function exitLevelPrompt(inTagalog: boolean): Omit<Intent, "id" | "patterns"> {
+  return {
+    reply: inTagalog
+      ? "Anong level ka ngayon? Piliin ang Level 1 or 2 o Level 3. Hindi ko alam ang lokasyon mo hangga't hindi mo sinasabi."
+      : "What level are you on? Choose Level 1 or 2, or Level 3. I don't know your location unless you tell me.",
+    suggestions: ["Level 1 or 2", "Level 3"],
+  };
+}
+
+function unsupportedFloorAnswer(inTagalog: boolean): Omit<Intent, "id" | "patterns"> {
+  return {
+    reply: inTagalog
+      ? "Ipinapakita ng demo map ang Level 1 & 2 o Level 3. Piliin ang isa sa mga ito."
+      : "The demo map covers Level 1 & 2 or Level 3. Please choose one of those.",
+    suggestions: ["Level 1 or 2", "Level 3"],
+  };
+}
+
+function exitAnswer(floorId: FloorId, inTagalog: boolean): Omit<Intent, "id" | "patterns"> {
+  const floor = mapFloors.find((item) => item.id === floorId) ?? mapFloors[0];
+  const exits = mapPins.filter((pin) => pin.kind === "exit" && pin.floor === floorId);
+
+  return {
+    reply: inTagalog
+      ? `Sa ${floor.label}, ito ang mga exit na nakamarka sa demo map. Hindi ko matutukoy kung alin ang pinakamalapit nang walang eksaktong lokasyon mo. Sundin ang mga exit sign, airport staff at kasalukuyang announcement.`
+      : `For ${floor.label}, these exits are marked on the demo map. I can't tell which is nearest without your exact location. Follow exit signs, airport staff and current announcements.`,
+    sections: exits.map((exit) => ({
+      label: exit.name,
+      text: [exit.nearest, exit.note].filter(Boolean).join(". "),
+    })),
+    links: [
+      { href: `/map?floor=${floorId}`, label: `Open ${floor.short} map` },
+      evacuationLink,
+    ],
+    suggestions: ["Evacuation steps", "Hotlines"],
+  };
+}
 
 function hotlineFor(slug: string): string {
   return allServices.find((service) => service.slug === slug)?.phoneLabel ?? "the hotline";
@@ -333,7 +531,7 @@ const intents: Intent[] = [
     id: "fire",
     patterns: [/fire/, /smoke/, /burning/, /flames?/, /\barff\b/],
     reply:
-      "Pull the nearest fire alarm, then leave by the closest red exit — stairs only, never the lifts. Close doors behind you and gather at Assembly Area C, the open car park across from the terminal entrance. ARFF and BFP crews respond through the emergency line.",
+      "Pull the nearest fire alarm, then leave by a marked exit — stairs only, never the lifts. Close doors behind you and gather at Assembly Area C if staff direct you there. Follow airport staff and current announcements. Demo hotline numbers are fictional and no call is placed.",
     links: [evacuationLink, servicesLink],
     suggestions: ["Evacuation steps", "Medical help", "Hotlines"],
     followUp:
@@ -355,7 +553,7 @@ const intents: Intent[] = [
     links: [evacuationLink, mapLink],
     suggestions: ["All gates", "Medical help", "Hotlines"],
     followUp:
-      "Exits are numbered by level on the Emergency Map: open it and pick Levels 1–2 or Level 3 to see the two closest to you.",
+      "The Emergency Map marks exits by level. Choose Levels 1–2 or Level 3 to view them; it does not know your current position.",
   },
   {
     id: "medical",
@@ -457,7 +655,7 @@ const intents: Intent[] = [
     ],
     reply: "Here's what's inside SafePass.",
     sections: [
-      { label: "Home", text: "SOS button, live notices and quick actions." },
+      { label: "Home", text: "SOS button, airport notices and quick actions." },
       {
         label: "Explore & Navigate",
         text: "All 12 gates, check-in, immigration, clinic, Lost & Found and transport — with step-by-step directions.",
@@ -472,7 +670,7 @@ const intents: Intent[] = [
       },
       {
         label: "Alerts & Services",
-        text: "Official-style updates and every emergency hotline in one list.",
+        text: "Airport notices and emergency service contacts. Demo hotline numbers are fictional.",
       },
       {
         label: "Profile & Settings",
@@ -486,7 +684,7 @@ const intents: Intent[] = [
     id: "gate",
     patterns: [/\bgates?\b/, /terminal/, /concourse/, /\bfloors?\b/, /\blevels?\b/, /where (?:is|are|can i)/, /\bmap\b/, /directions?/, /arrivals/, /departures/],
     reply:
-      "Gate 7 is on Level 2, Domestic Departures, at the central concourse. The Emergency Map shows Levels 1–2 and Level 3 with the nearest exits in red — switch floors just under the plan.",
+      "Gate 7 is on Level 2, Domestic Departures, at the central concourse. The Emergency Map shows marked exits on Levels 1–2 and Level 3 — switch floors just under the plan.",
     links: [mapLink, navLink],
     suggestions: ["All gates", "Nearest exit", "Hotlines"],
     followUp:
@@ -579,7 +777,7 @@ const intents: Intent[] = [
 
 const fallback: Omit<Intent, "id" | "patterns"> = {
   reply:
-    "I don't have that in the offline guide. I can list all 12 gates, explain what each screen of the app does, and help with evacuations, exits, medical help, lost items, hotlines, flight disruptions, accessibility and the SOS alert — or open the Emergency Map for the nearest way out.",
+    "I don't have that in the offline guide. I can list all 12 gates, explain each app screen, and help with evacuations, exits, medical help, lost items, hotlines, flight disruptions, accessibility and SOS — or open the Emergency Map to view exits by level.",
   links: [mapLink, servicesLink],
   suggestions: ["Nearest exit", "Medical help", "Hotlines", "All gates"],
 };
@@ -646,6 +844,7 @@ function ChatSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   const nextId = useRef(1);
   const lastIntent = useRef<Intent | null>(null);
   const timers = useRef<number[]>([]);
+  const pendingExitLanguage = useRef<"en" | "tl" | null>(null);
 
   useEffect(() => {
     if (!open) return;
@@ -665,11 +864,24 @@ function ChatSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   );
 
   function respond(raw: string): Omit<Intent, "id" | "patterns"> {
-    let input = raw
-      .toLowerCase()
-      .replace(/[’‘]/g, "'")
-      .replace(/\s+/g, " ")
-      .trim();
+    const inTagalog = tagalogMarkers.test(raw);
+    let input = normalizeChatInput(raw);
+
+    if (pendingExitLanguage.current) {
+      const floor = floorFromInput(input);
+      if (floor) {
+        const language = pendingExitLanguage.current;
+        pendingExitLanguage.current = null;
+        lastIntent.current = null;
+        return exitAnswer(floor, language === "tl");
+      }
+
+      if (/\b(?:level|floor|l)\s*\d+\b/.test(input)) {
+        return unsupportedFloorAnswer(pendingExitLanguage.current === "tl");
+      }
+
+      pendingExitLanguage.current = null;
+    }
 
     const commandMatch = input.match(/^\/([a-z-]+)(?:\s+(.*))?$/);
     if (commandMatch) {
@@ -733,8 +945,29 @@ function ChatSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
       }
     }
 
+    if (isExitQuestion(input)) {
+      const floor = floorFromInput(input);
+      if (floor) {
+        lastIntent.current = null;
+        return exitAnswer(floor, inTagalog);
+      }
+
+      if (/\b(?:level|floor|l)\s*\d+\b/.test(input)) {
+        pendingExitLanguage.current = inTagalog ? "tl" : "en";
+        return unsupportedFloorAnswer(inTagalog);
+      }
+
+      pendingExitLanguage.current = inTagalog ? "tl" : "en";
+      lastIntent.current = null;
+      return exitLevelPrompt(inTagalog);
+    }
+
     if (ackPattern.test(input) && lastIntent.current?.followUp) {
-      return { reply: lastIntent.current.followUp, links: lastIntent.current.links };
+      return {
+        reply: lastIntent.current.followUp,
+        links: lastIntent.current.links,
+        suggestions: lastIntent.current.suggestions,
+      };
     }
 
     const gateNumber = input.match(/\bgates?\s*(?:number\s*)?(\d{1,2})\b/);
@@ -742,25 +975,49 @@ function ChatSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
       ? gateSpots.find((spot) => spot.id === `gate-${gateNumber[1]}`)
       : undefined;
     if (gate) {
+      lastIntent.current = null;
       return {
-        reply: `${gate.name} is in the ${gate.landmark} — ${gate.walk}. ${gate.directions[1] ?? gate.directions[0]}`,
+        reply: inTagalog
+          ? `${gate.name} ay nasa ${gate.landmark} — ${gate.walk}. ${gate.directions[1] ?? gate.directions[0]}`
+          : `${gate.name} is in the ${gate.landmark} — ${gate.walk}. ${gate.directions[1] ?? gate.directions[0]}`,
         links: [navLink, mapLink],
         suggestions: ["All gates", "Nearest exit", "Hotlines"],
       };
     }
 
     if (allGatesPattern.some((pattern) => pattern.test(input))) {
+      lastIntent.current = null;
       return {
-        reply: `Terminal 3 has ${gateSpots.length} gates. Here they are by level:`,
-        sections: gateOverview(),
+        reply: inTagalog
+          ? `May ${gateSpots.length} gate ang Terminal 3. Narito ang mga ito ayon sa level:`
+          : `Terminal 3 has ${gateSpots.length} gates. Here they are by level:`,
+        sections: gateOverview(inTagalog),
         links: [mapLink, navLink],
         suggestions: ["Nearest exit", "Hotlines"],
       };
     }
 
-    const intent = pickIntent(input);
-    lastIntent.current = intent;
-    return intent ?? fallback;
+    const matchedIntent = pickIntent(input);
+    if (!matchedIntent) {
+      lastIntent.current = null;
+      return inTagalog
+        ? {
+            ...fallback,
+            reply: "Hindi ko nakita iyan sa offline guide. Itanong ang tungkol sa gate, exit, medical help, hotlines o app features.",
+          }
+        : fallback;
+    }
+
+    const intent = inTagalog
+      ? {
+          ...matchedIntent,
+          reply: tagalogReplies[matchedIntent.id] ?? matchedIntent.reply,
+          followUp: tagalogFollowUps[matchedIntent.id] ?? matchedIntent.followUp,
+          sections: tagalogSections[matchedIntent.id] ?? matchedIntent.sections,
+        }
+      : matchedIntent;
+    lastIntent.current = intent;
+    return intent;
   }
 
   function send(raw: string) {
@@ -796,18 +1053,42 @@ function ChatSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
     timers.current.forEach((timer) => window.clearTimeout(timer));
     timers.current = [];
     lastIntent.current = null;
+    pendingExitLanguage.current = null;
     setThinking(false);
     setValue("");
     setCommandMenuOpen(false);
     setMessages([initialMessage()]);
   }
 
+  function completeCommand(command: ChatCommand) {
+    const currentValue = value.trimStart();
+    const typedCommand = currentValue.match(/^\/[a-z-]+/i)?.[0] ?? "";
+    const argument = currentValue.slice(typedCommand.length).trim();
+    const nextValue = `${command.command}${argument ? ` ${argument}` : command.command === "/gate" ? " " : ""}`;
+    setValue(nextValue);
+    inputRef.current?.focus();
+  }
+
   // Every label already offered in the panel — the quick prompts and any link chip — so a
   // suggestion button never repeats something the user can already see.
   const shownLabels = new Set(
     [...quickPrompts, ...messages.flatMap((message) => (message.links ?? []).map((link) => link.label))]
       .map((label) => label.toLowerCase()),
   );
+  const commandQuery = value.trimStart().toLowerCase();
+  const commandToken = commandQuery.match(/^\/[a-z-]*/)?.[0];
+  const hasCommandArgument = /^\S+\s/.test(commandQuery);
+  const commandSuggestions = commandToken
+    ? allCommands
+        .filter((command) =>
+          [command.command, ...(command.aliases ?? [])].some((name) =>
+            hasCommandArgument
+              ? name === commandToken
+              : name.startsWith(commandToken),
+          ),
+        )
+        .slice(0, 6)
+    : [];
 
   return (
     <Sheet open={open} onClose={onClose} title="SafePass Assistant" subtitle="Offline safety guide · not a live operator">
@@ -993,6 +1274,36 @@ function ChatSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
           </div>
         )}
 
+        {commandSuggestions.length > 0 && (
+          <div
+            id="chat-command-suggestions"
+            className="no-scrollbar mb-2 max-h-28 overflow-y-auto rounded-xl border border-[var(--sp-line)] bg-[var(--sp-tint)] p-2"
+            aria-label="Slash command suggestions"
+          >
+            <p className="mb-1.5 text-[9px] font-semibold uppercase tracking-[0.1em] text-[var(--sp-muted)]">
+              Tap to complete a command
+            </p>
+            <div className="grid grid-cols-2 gap-1">
+              {commandSuggestions.map((command) => (
+                <button
+                  key={command.command}
+                  type="button"
+                  onClick={() => completeCommand(command)}
+                  aria-label={`${command.usage}: ${command.description}`}
+                  className="flex min-w-0 flex-col items-start rounded-lg border border-[var(--sp-line)] bg-[var(--sp-bg)] px-2 py-1.5 text-left"
+                >
+                  <span className="max-w-full truncate text-[10px] font-semibold text-[var(--sp-brand-ink)]">
+                    {command.usage}
+                  </span>
+                  <span className="mt-0.5 truncate text-[9px] text-[var(--sp-muted)]">
+                    {command.description}
+                  </span>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
         <form
           onSubmit={(event) => {
             event.preventDefault();
@@ -1012,8 +1323,10 @@ function ChatSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
             ref={inputRef}
             value={value}
             onChange={(event) => setValue(event.target.value)}
-            placeholder="Type your question…"
+            placeholder="Ask or type /command…"
             aria-label="Message SafePass"
+            aria-autocomplete="list"
+            aria-controls={commandSuggestions.length > 0 ? "chat-command-suggestions" : undefined}
             maxLength={280}
             className="h-11 min-w-0 flex-1 rounded-full border border-[var(--sp-line-strong)] bg-[var(--sp-bg)] px-4 text-sm text-[var(--sp-ink)] placeholder:text-[var(--sp-subtle)] focus:border-[var(--sp-brand-line)]/60 focus:outline-none"
           />
@@ -1029,7 +1342,7 @@ function ChatSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
 
         <div className="mt-2 flex items-center justify-center gap-1.5 pb-1 text-[10px] uppercase tracking-[0.12em] text-[var(--sp-subtle)]">
           <AlertTriangle className="h-3 w-3" />
-          Demo build · hotlines are fictional
+          Demo only · no live dispatch or flight data · hotlines are fictional
         </div>
       </div>
     </Sheet>
