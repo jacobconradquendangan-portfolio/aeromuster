@@ -837,7 +837,7 @@ export const mapPins: MapPin[] = [
 /* Recovery plans (research function 3, Appendix A)                    */
 /* ------------------------------------------------------------------ */
 
-export type RecoveryItem = { area: string; action: string; responsible: string };
+export type RecoveryItem = { area: string; action: string; responsible?: string };
 
 export type RecoveryPhase = {
   id: "before" | "during" | "after";
@@ -846,7 +846,7 @@ export type RecoveryPhase = {
 };
 
 export type RecoveryPlan = {
-  id: "earthquake" | "bomb-threat" | "medical";
+  id: "earthquake" | "fire" | "medical";
   title: string;
   summary: string;
   objective: string;
@@ -871,92 +871,140 @@ export const recoveryPlans: RecoveryPlan[] = [
     phases: [
       {
         id: "before",
-        label: "Before — preparedness",
+        label: "Before — preparedness and prevention",
         items: [
           {
             area: "Risk assessment",
+            action: "Conduct earthquake vulnerability assessments of terminal facilities.",
+          },
+          {
+            area: "Structural safety",
             action:
-              "Assess terminal buildings, gates, control rooms and baggage areas for earthquake vulnerability.",
-            responsible: "Airport Safety Management / Engineering",
+              "Conduct regular structural inspections and ensure compliance with safety requirements.",
+          },
+          {
+            area: "Emergency procedures",
+            action: "Develop and disseminate earthquake response and evacuation procedures.",
           },
           {
             area: "Evacuation routes",
-            action: "Identify and mark safe routes, exits and assembly areas so they stay accessible.",
-            responsible: "Airport Operations / Safety Office",
+            action:
+              "Identify safe and accessible evacuation routes, emergency exits, and designated assembly areas.",
           },
           {
-            area: "Drills & equipment",
+            area: "Personnel training",
             action:
-              "Run Drop, Cover and Hold On drills and maintain emergency lighting, first aid kits and radios.",
-            responsible: "Safety Office / Facilities / ERT",
+              "Conduct earthquake drills and train airport employees in Drop, Cover, and Hold On procedures.",
+          },
+          {
+            area: "Emergency equipment",
+            action:
+              "Maintain emergency lighting, first-aid kits, flashlights, emergency communication devices, and other necessary supplies.",
           },
           {
             area: "Passenger information",
-            action: "Publish earthquake instructions on displays, announcements and SafePass.",
-            responsible: "Airport Operations / IT",
+            action:
+              "Provide earthquake safety instructions through terminal announcements, digital displays, and Airport SafePass.",
+          },
+          {
+            area: "Coordination",
+            action:
+              "Establish communication arrangements with PHIVOLCS, local DRRMO, BFP, PNP, and medical responders as appropriate.",
           },
         ],
       },
       {
         id: "during",
-        label: "During — response",
+        label: "During — emergency response",
         items: [
           {
             area: "Immediate protection",
-            action: "Instruct everyone to Drop, Cover and Hold On, away from glass and unsecured equipment.",
-            responsible: "All airport personnel",
+            action:
+              "Instruct passengers and personnel to Drop, Cover, and Hold On. Stay away from glass panels, windows, hanging objects, and unsecured equipment.",
           },
           {
-            area: "Announcements",
-            action: "Issue safety announcements; never tell people to run towards exits mid-shake.",
-            responsible: "Public Address / Operations",
+            area: "Emergency announcement",
+            action:
+              "Issue appropriate safety announcements. Avoid instructing people to run toward exits while the ground is shaking.",
+          },
+          {
+            area: "Stop nonessential activities",
+            action:
+              "Suspend nonessential terminal activities and coordinate with air traffic services regarding any necessary restrictions to aircraft or airside operations.",
           },
           {
             area: "Initial assessment",
-            action: "Report visible damage, fire, electrical hazards and injuries without exposing responders.",
-            responsible: "Safety / Security personnel",
+            action:
+              "Identify visible damage, fires, electrical hazards, falling debris, and injured individuals without exposing responders to unnecessary danger.",
           },
           {
             area: "Controlled evacuation",
-            action: "Evacuate affected areas once the shaking stops, using designated safe routes.",
-            responsible: "Emergency Response Team",
+            action:
+              "Once shaking stops, evacuate affected areas if directed by the Incident Commander or when conditions make continued occupancy unsafe. Use designated safe routes.",
+          },
+          {
+            area: "Assistance to vulnerable passengers",
+            action:
+              "Assist persons with disabilities, elderly passengers, children, pregnant passengers, and individuals requiring additional support.",
+          },
+          {
+            area: "Medical response",
+            action:
+              "Provide first aid within personnel training and call qualified medical responders for injured individuals.",
           },
           {
             area: "Accountability",
-            action: "Headcount evacuated, missing, injured and unaccounted-for passengers by flight.",
-            responsible: "Area marshals / Security",
+            action:
+              "Conduct headcounts and establish a record of evacuated, missing, injured, and unaccounted-for individuals.",
+          },
+          {
+            area: "Coordination",
+            action:
+              "Coordinate with BFP, PNP, local DRRMO, EMS, and other relevant agencies as required.",
           },
         ],
       },
       {
         id: "after",
-        label: "After — recovery",
+        label: "After — recovery and restoration",
         items: [
           {
-            area: "Search & rescue",
-            action: "Coordinate search and rescue in damaged areas and account for missing persons.",
-            responsible: "BFP / SAR teams",
+            area: "Search and rescue",
+            action: "Coordinate search-and-rescue operations in damaged areas.",
+          },
+          {
+            area: "Medical assistance",
+            action: "Transfer injured passengers and employees to appropriate medical facilities.",
           },
           {
             area: "Structural inspection",
             action:
-              "Inspect terminal buildings, runways, taxiways and aprons before any reopening decision.",
-            responsible: "Engineering / Airport Safety",
+              "Conduct engineering assessments of terminal buildings, runways, taxiways, aprons, and other facilities.",
+          },
+          {
+            area: "Hazard control",
+            action:
+              "Inspect electrical systems, fire protection equipment, water supply, communication systems, and other critical utilities.",
           },
           {
             area: "Passenger assistance",
-            action: "Provide flight disruption, accommodation, baggage and onward transport information.",
-            responsible: "Airline representatives / Passenger Services",
+            action:
+              "Provide information regarding flight disruptions, accommodation arrangements, baggage concerns, and alternative transportation.",
           },
           {
             area: "Operational restoration",
-            action: "Resume operations only after inspections, safety assessments and approvals.",
-            responsible: "Airport Management / Authorities",
+            action:
+              "Resume airport operations only after the appropriate technical inspections, safety assessments, and approvals have been completed.",
+          },
+          {
+            area: "Incident documentation",
+            action:
+              "Prepare an incident report detailing the earthquake, casualties, damage, response actions, and recovery activities.",
           },
           {
             area: "Evaluation",
-            action: "Prepare the incident report and revise procedures from the post-incident review.",
-            responsible: "Safety Management Office / AEC",
+            action:
+              "Conduct a post-incident review and revise emergency procedures based on identified deficiencies.",
           },
         ],
       },
@@ -969,126 +1017,180 @@ export const recoveryPlans: RecoveryPlan[] = [
     ],
   },
   {
-    id: "bomb-threat",
-    title: "Bomb threat",
-    summary: "Report it, keep clear, and never touch or investigate a suspicious item.",
+    id: "fire",
+    title: "Fire",
+    summary: "Raise the alarm, leave by the nearest exit and never re-enter for belongings.",
     objective:
-      "Protect passengers and personnel during a bomb threat, restrict access to the affected area, support authorized security agencies and restore operations only after clearance.",
+      "Protect passengers, personnel and airport assets from fire and smoke, evacuate affected areas safely and restore operations only after fire clearance and inspections.",
     rightNow: [
-      "Never touch, open, move or cover a suspicious object or unattended bag.",
-      "Move at least 30 metres away and tell the nearest marshal or security officer exactly where it is.",
-      "Follow security directions — evacuation, sheltering or relocation is decided by the Incident Commander.",
-      "Do not repeat unverified details; wait for official information in the app.",
+      "Pull the nearest fire alarm and move away from the fire — do not stop for bags.",
+      "Leave by the nearest exit, use the stairs and never the lifts; close doors behind you.",
+      "Stay low under smoke and cover your nose and mouth with cloth if you must pass through it.",
+      "Gather at Assembly Area C, the open car park across from the terminal entrance, and keep clear of fire vehicles.",
     ],
     phases: [
       {
         id: "before",
-        label: "Before — preparedness",
+        label: "Before — preparedness and prevention",
         items: [
           {
-            area: "Security assessment",
-            action: "Assess terminals, restricted areas and waiting areas for security vulnerabilities.",
-            responsible: "Airport Security Office",
-          },
-          {
-            area: "Threat reporting",
-            action: "Keep an accessible reporting channel for bomb threats and suspicious objects.",
-            responsible: "Airport Security Office",
-          },
-          {
-            area: "Training & checklist",
+            area: "Fire risk assessment",
             action:
-              "Train staff on threat recognition and keep a checklist for exact words, time and caller details.",
-            responsible: "Airport Security Manager",
+              "Assess terminals, gate lounges, baggage areas, fuel and maintenance areas for fire hazards and ignition sources.",
           },
           {
-            area: "Agency coordination",
-            action: "Maintain secure channels with PNP AVSEGROUP, EOD/K9 and local authorities.",
-            responsible: "Airport Security Manager",
+            area: "Fire protection systems",
+            action:
+              "Maintain detection, sprinkler, hydrant, extinguisher, emergency lighting and alarm systems, and keep all inspections current.",
+          },
+          {
+            area: "Evacuation routes",
+            action:
+              "Keep exit signs, fire doors, evacuation routes and assembly areas clear, lit and operational.",
+          },
+          {
+            area: "Housekeeping and storage",
+            action:
+              "Control combustible materials, waste and storage so they never block exits or accumulate near equipment.",
+          },
+          {
+            area: "Electrical safety",
+            action:
+              "Inspect wiring, distribution panels and equipment; prohibit unauthorized connections and overloaded outlets.",
+          },
+          {
+            area: "Personnel training",
+            action:
+              "Train employees on the fire response procedure, extinguisher use and evacuation duties, and keep records current.",
+          },
+          {
+            area: "Fire drills",
+            action:
+              "Conduct regular fire drills with ARFF, BFP and terminal occupants, and record response times and gaps.",
+          },
+          {
+            area: "Passenger information",
+            action:
+              "Provide fire safety instructions through terminal announcements, digital displays, and Airport SafePass.",
+          },
+          {
+            area: "Coordination",
+            action:
+              "Establish response arrangements with ARFF, BFP, PNP, and medical responders, including access routes for fire vehicles.",
           },
         ],
       },
       {
         id: "during",
-        label: "During — response",
+        label: "During — emergency response",
         items: [
           {
-            area: "Receive & record",
-            action: "If called, stay calm, keep the caller on the line and record exact words and background sounds.",
-            responsible: "Employee receiving the threat",
+            area: "Alarm activation",
+            action:
+              "Activate the nearest manual call point and report the fire to the Operations Center and ARFF with the exact location.",
           },
           {
-            area: "Immediate reporting",
-            action: "Inform the Security Manager and Operations Center through approved channels.",
-            responsible: "Employee / Security personnel",
+            area: "Rescue, alarm, contain",
+            action:
+              "Remove anyone in immediate danger, sound the alarm, then contain the fire by closing doors and shutting down equipment where it is safe to do so.",
           },
           {
-            area: "Threat assessment",
-            action: "Authorized security and law enforcement determine the response level.",
-            responsible: "Airport Security / PNP",
+            area: "Controlled evacuation",
+            action:
+              "Evacuate the affected area by the nearest exit using the stairs only — never the lifts. Do not re-enter for belongings.",
           },
           {
-            area: "Secure the area",
-            action: "Establish a perimeter and restrict access; do not investigate the object.",
-            responsible: "Airport Security / PNP",
+            area: "Firefighting",
+            action:
+              "Only trained personnel use an extinguisher on a small fire with a clear escape route; otherwise leave the area to ARFF.",
           },
           {
-            area: "Evacuation decision",
-            action: "Decide between evacuation, sheltering or relocation based on the assessment.",
-            responsible: "Incident Commander / PNP",
+            area: "Stop nonessential activities",
+            action:
+              "Halt check-in, boarding and baggage handling in affected areas and coordinate with air traffic services on airside restrictions.",
           },
           {
-            area: "Specialist response",
-            action: "Only qualified bomb technicians examine or manage the suspected device.",
-            responsible: "PNP EOD/K9",
+            area: "Assistance to vulnerable passengers",
+            action:
+              "Assist persons with disabilities, elderly passengers, children, pregnant passengers, and anyone needing support to reach the assembly area.",
+          },
+          {
+            area: "Assembly and accountability",
+            action:
+              "Gather at Assembly Area C, keep access clear for fire vehicles, and headcount passengers and personnel by area.",
+          },
+          {
+            area: "Medical response",
+            action:
+              "Provide first aid within training and request medical assistance for smoke inhalation, burns, or injuries.",
+          },
+          {
+            area: "Coordination",
+            action:
+              "Brief ARFF and BFP on the fire location, fuel load and access routes, and follow the Incident Commander's directions.",
           },
         ],
       },
       {
         id: "after",
-        label: "After — recovery",
+        label: "After — recovery and restoration",
         items: [
           {
-            area: "Security clearance",
-            action: "Reoccupy only after authorized authorities confirm the area is cleared.",
-            responsible: "PNP / Airport Security",
+            area: "Fire investigation",
+            action:
+              "Preserve the scene, CCTV and logs while ARFF and BFP determine the cause and declare the area safe.",
           },
           {
-            area: "Facility inspection",
-            action: "Inspect affected areas, utilities and equipment for damage or remaining hazards.",
-            responsible: "Engineering / Facilities",
+            area: "Fire watch",
+            action:
+              "Maintain a fire watch and re-inspect for hotspots, smoke spread and damaged fire protection systems.",
           },
           {
-            area: "Passenger reconciliation",
-            action: "Account for evacuated passengers and staff, and assist those affected.",
-            responsible: "Airport Operations",
+            area: "Hazard control",
+            action:
+              "Inspect electrical, fuel, gas and ventilation systems, and isolate damaged services before anyone returns.",
           },
           {
-            area: "Flight restoration",
-            action: "Coordinate resumption of operations with airlines and air traffic services.",
-            responsible: "Airport Operations / ATS",
+            area: "Structural inspection",
+            action:
+              "Have engineering assess fire-affected structures, ceilings, boarding bridges and equipment before reuse.",
           },
           {
-            area: "Evidence & review",
-            action: "Preserve CCTV, logs and threat records, then revise security measures.",
-            responsible: "Security / PNP / Security Committee",
+            area: "Passenger assistance",
+            action:
+              "Provide information regarding flight disruptions, accommodation arrangements, baggage concerns, and alternative transportation.",
+          },
+          {
+            area: "Operational restoration",
+            action:
+              "Resume terminal and airside operations only after fire clearance, technical inspections, safety assessments, and approvals.",
+          },
+          {
+            area: "Incident documentation",
+            action:
+              "Prepare the fire incident report: point of origin, alarm and response times, evacuation, casualties, and damage.",
+          },
+          {
+            area: "Evaluation",
+            action:
+              "Review the response with ARFF, BFP and terminal teams, then revise procedures, equipment and training.",
           },
         ],
       },
     ],
     integration: [
-      "Authorized alerts with verified passenger instructions and affected terminal areas.",
-      "Approved safe locations and evacuation information shown when authorized.",
-      "A reporting channel for suspicious incidents through SOS — suspicious item.",
-      "Post-incident assistance and operational recovery information.",
+      "Authorized fire alerts pushed from the Alert Center with the affected terminal area.",
+      "Nearest exits and Assembly Area C shown for the passenger's level.",
+      "SOS — fire or smoke routes to ARFF / Bureau of Fire Protection with your location.",
+      "Post-fire service updates: terminal closures, flight changes, assistance points.",
     ],
   },
   {
     id: "medical",
-    title: "Medical emergency",
-    summary: "Get qualified help moving, keep the scene safe and protect the patient's privacy.",
+    title: "Emergency situation",
+    summary: "Serious injury or medical emergency — report it, keep the scene safe.",
     objective:
-      "Ensure anyone who is seriously injured receives immediate medical attention, appropriate transport and continued care while keeping other airport users safe.",
+      "Ensure anyone who is seriously injured receives immediate medical attention, medically appropriate transport and continued care while other airport users stay safe.",
     rightNow: [
       "Send an SOS request for medical help — it routes to the CRK Medical Team with your location.",
       "Do not move a seriously injured person unless there is immediate danger.",
@@ -1098,94 +1200,155 @@ export const recoveryPlans: RecoveryPlan[] = [
     phases: [
       {
         id: "before",
-        label: "Before — preparedness",
+        label: "Before — preparedness and prevention",
         items: [
           {
             area: "Medical facilities",
-            action: "Keep an equipped first aid station or clinic accessible to passengers and staff.",
-            responsible: "Airport Management",
+            action:
+              "Maintain an adequately equipped first-aid station or airport medical facility accessible to everyone.",
           },
           {
-            area: "Equipment",
-            action: "Maintain first aid kits, AEDs, stretchers, oxygen and approved medical supplies.",
-            responsible: "Airport Medical Team",
+            area: "Emergency medical team",
+            action:
+              "Identify trained first-aid personnel and qualified medical responders who can provide immediate assistance.",
           },
           {
-            area: "Training",
-            action: "Provide regular first aid, CPR and AED training to designated personnel.",
-            responsible: "Training Department",
+            area: "Medical equipment",
+            action:
+              "Maintain first-aid kits, automated external defibrillators (AEDs), stretchers, oxygen equipment, and other approved emergency medical supplies.",
+          },
+          {
+            area: "Emergency contacts",
+            action:
+              "Maintain an updated directory of ambulance services, nearby hospitals, emergency medical personnel, and local emergency hotlines.",
+          },
+          {
+            area: "Personnel training",
+            action: "Provide regular first-aid, CPR, and AED training to designated airport personnel.",
+          },
+          {
+            area: "Incident reporting",
+            action: "Establish a clear process for reporting injuries, accidents, and medical emergencies.",
           },
           {
             area: "Hospital coordination",
-            action: "Keep an updated directory of ambulances, hospitals and emergency hotlines.",
-            responsible: "Airport Operations / Medical Services",
+            action:
+              "Establish referral and coordination arrangements with nearby hospitals and ambulance providers.",
+          },
+          {
+            area: "Passenger awareness",
+            action:
+              "Provide information on the locations of first-aid stations and emergency assistance points.",
+          },
+          {
+            area: "Safe environment",
+            action:
+              "Conduct regular inspections of passenger walkways, escalators, elevators, boarding bridges, and other areas to identify accident hazards.",
           },
         ],
       },
       {
         id: "during",
-        label: "During — response",
+        label: "During — emergency medical response",
         items: [
           {
             area: "Incident reporting",
-            action: "Report the injured person through the hotline, security, clinic or the SOS feature.",
-            responsible: "Passenger / witness / employee",
+            action:
+              "Immediately report the injured individual through the airport emergency hotline, security personnel, medical station, or Airport SafePass SOS feature.",
           },
           {
             area: "Emergency notification",
-            action: "Notify the medical team with exact location, injury type and number of people affected.",
-            responsible: "Operations Center",
+            action:
+              "Notify the airport medical team and identify the exact location, nature of the injury, and number of individuals affected.",
           },
           {
             area: "Scene safety",
-            action: "Check for electrical, fire, vehicle and falling-object hazards before approaching.",
-            responsible: "First responders / Security",
+            action:
+              "Assess the surrounding area for hazards such as electrical exposure, fire, moving vehicles, falling objects, or other dangers before approaching the injured person.",
+          },
+          {
+            area: "Initial assessment",
+            action:
+              "Trained responders assess the individual's condition, responsiveness, breathing, and visible injuries.",
           },
           {
             area: "First aid",
-            action: "Provide care within training; avoid moving suspected spinal or major trauma injuries.",
-            responsible: "Trained first-aid personnel",
+            action:
+              "Provide appropriate first aid within the responder's training and established medical protocols. Avoid unnecessary movement of individuals with suspected spinal or major traumatic injuries unless an immediate danger requires relocation.",
           },
           {
-            area: "Ambulance & crowd control",
-            action: "Request advanced medical help when needed and keep bystanders clear.",
-            responsible: "Medical Team / Security",
+            area: "Emergency medical activation",
+            action: "Request ambulance services or advanced medical assistance when the condition requires it.",
+          },
+          {
+            area: "Crowd management",
+            action:
+              "Secure the immediate area and keep unnecessary individuals away to allow medical personnel to work.",
+          },
+          {
+            area: "Passenger assistance",
+            action:
+              "Identify companions or family members and provide assistance while protecting the injured individual's privacy.",
           },
           {
             area: "Hospital transfer",
-            action: "Coordinate handover with the receiving hospital and document the transfer.",
-            responsible: "Medical Team / EMS",
+            action:
+              "Coordinate with the receiving hospital and arrange medically appropriate transportation. Ensure that necessary stabilization and handover procedures are completed.",
+          },
+          {
+            area: "Incident documentation",
+            action:
+              "Record the incident time, location, initial observations, response actions, and transfer details, subject to privacy requirements.",
           },
         ],
       },
       {
         id: "after",
-        label: "After — recovery",
+        label: "After — medical and operational recovery",
         items: [
           {
-            area: "Continuity of care",
-            action: "Follow up with the receiving hospital on handover and treatment.",
-            responsible: "Airport Medical Team",
+            area: "Medical continuity",
+            action:
+              "Coordinate with the receiving hospital to ensure proper medical handover and continuity of care.",
           },
           {
             area: "Family notification",
-            action: "Contact the patient's family or emergency contact, subject to privacy and consent.",
-            responsible: "Airport Management / Passenger Services",
+            action:
+              "Assist in contacting the patient's family or designated emergency contact, subject to applicable privacy and consent requirements.",
+          },
+          {
+            area: "Incident documentation",
+            action:
+              "Prepare a medical incident report containing the circumstances, response timeline, assistance provided, and referral details.",
           },
           {
             area: "Investigation",
-            action: "Determine the cause, especially where facilities or equipment were involved.",
-            responsible: "Airport Safety Office",
+            action:
+              "Determine the possible cause of the injury, particularly if it resulted from unsafe facilities, equipment malfunction, or operational negligence.",
           },
           {
             area: "Hazard correction",
-            action: "Repair facilities and remove hazards before reopening the affected area.",
-            responsible: "Engineering / Facilities",
+            action:
+              "Repair damaged facilities, remove hazards, and implement appropriate preventive measures before reopening affected areas.",
+          },
+          {
+            area: "Insurance and assistance",
+            action:
+              "Assist affected passengers with relevant documentation and appropriate claims procedures, when applicable.",
+          },
+          {
+            area: "Personnel support",
+            action:
+              "Provide debriefing and appropriate support to employees and responders involved in traumatic incidents.",
+          },
+          {
+            area: "Operational restoration",
+            action: "Reopen the affected area after confirming that the environment is safe.",
           },
           {
             area: "Evaluation",
-            action: "Review response time, communication, equipment and hospital coordination.",
-            responsible: "Airport Emergency Committee",
+            action:
+              "Review the effectiveness of the medical response, including response time, communication, equipment availability, and hospital coordination.",
           },
         ],
       },
@@ -1198,6 +1361,7 @@ export const recoveryPlans: RecoveryPlan[] = [
     ],
   },
 ];
+
 
 export type AftermathStatus = "Open" | "Partial" | "Closed" | "Info";
 
@@ -1303,65 +1467,65 @@ export const recoveryAftermath: Record<RecoveryPlan["id"], RecoveryAftermath> = 
       "PNP Airport Police",
     ],
   },
-  "bomb-threat": {
+  fire: {
     summary:
-      "After security clearance, passengers are reconciled, flights resume and reports are taken before the terminal returns to normal.",
+      "After the fire is out, recovery is about your flight, your bags and any report you need for insurance.",
     rebooking: [
-      "Wait for the clearance announcement before returning to the gate area or reclaiming bags.",
-      "Check the boards for your rescheduled departure — gates are reassigned as the terminal reopens.",
+      "Wait for the all-clear before returning to the terminal — re-entry is only allowed after ARFF and BFP clearance.",
+      "Check the boards or your airline app first; departures are retimed and gates reassigned while areas reopen.",
       "Ask the airline desk for a disruption letter if you need it for insurance or a missed connection.",
     ],
     updates: [
       {
-        id: "bt-u1",
+        id: "fr-u1",
         label: "Terminal",
-        status: "Open",
-        title: "Reopened after security clearance",
-        body: "PNP AVSEGROUP cleared the affected area. All levels are open; expect bag re-screening at the north concourse.",
-        updated: "Updated 6 min ago",
+        status: "Partial",
+        title: "Level 3 closed after a fire",
+        body: "ARFF contained a fire in a Level 3 concession. Levels 1 and 2 are open; Level 3 stays closed for fire watch and inspection.",
+        updated: "Updated 12 min ago",
       },
       {
-        id: "bt-u2",
+        id: "fr-u2",
         label: "Flights",
         status: "Info",
-        title: "Departures delayed 30–90 minutes",
-        body: "Airlines are re-sequencing departures after the evacuation. Check the boards before going to the gate.",
-        updated: "Updated 10 min ago",
+        title: "Departures retimed by 20–40 minutes",
+        body: "Boarding paused while the affected pier was evacuated. Airlines are updating gates on the boards now.",
+        updated: "Updated 18 min ago",
       },
       {
-        id: "bt-u3",
+        id: "fr-u3",
         label: "Baggage",
         status: "Partial",
-        title: "Bags held for re-screening",
-        body: "Checked bags from the evacuated area are being screened again. Collect at carousel 1 once released.",
-        updated: "Updated 20 min ago",
+        title: "Bags held for release",
+        body: "Checked bags from the evacuated pier are being moved before release. Collect at carousel 1 once cleared.",
+        updated: "Updated 25 min ago",
       },
     ],
     help: [
       {
-        id: "bt-h1",
-        name: "PNP AVSEGROUP statement desk",
-        place: "Level 1, security control room",
+        id: "fr-h1",
+        name: "ARFF fire safety desk",
+        place: "Level 1, near the ARFF station",
         detail:
-          "Give a statement if you saw the item or the person who left it. Security may ask for your contact details.",
+          "Report what you saw, ask about the fire watch, or get a copy of the incident reference for your insurer.",
         href: "/services",
       },
       {
-        id: "bt-h2",
+        id: "fr-h2",
         name: "Lost & Found",
         place: "Level 1, Arrivals",
-        detail: "Items abandoned during the evacuation are held here after the area is cleared.",
+        detail: "Property left behind during the evacuation is held here once the area is cleared.",
         href: "/navigate",
       },
       {
-        id: "bt-h3",
+        id: "fr-h3",
         name: "Airline service desk",
         place: "Level 1, check-in hall",
-        detail: "Recheck bags, rebook and request a written disruption notice.",
+        detail: "Rebook, retag bags and request a written disruption notice.",
         sos: "other",
       },
       {
-        id: "bt-h4",
+        id: "fr-h4",
         name: "Recovery Assistance Desk",
         place: "Level 1, Arrivals",
         detail: "Onward travel, accommodation and a record of the disruption.",
@@ -1369,8 +1533,9 @@ export const recoveryAftermath: Record<RecoveryPlan["id"], RecoveryAftermath> = 
       },
     ],
     responsible: [
-      "PNP AVSEGROUP / EOD-K9",
-      "Airport Security Office",
+      "Airport Rescue & Firefighting (ARFF)",
+      "Bureau of Fire Protection (BFP)",
+      "Airport Safety Office",
       "Airport Operations Center",
       "Airline representatives",
       "Airport Emergency Committee",

@@ -104,11 +104,15 @@ export default function RecoveryPage() {
           </ol>
           <button
             type="button"
-            onClick={() => openSos(plan.id === "medical" ? "medical" : undefined)}
+            onClick={() => openSos(plan.id === "medical" || plan.id === "fire" ? plan.id : undefined)}
             className="mt-3.5 flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[var(--sp-knob)] text-[11.5px] font-bold uppercase tracking-[0.1em] text-[#8d0b16] active:scale-[.99]"
           >
             <ShieldCheckIcon className="h-4 w-4" />
-            {plan.id === "medical" ? "Request medical help" : "Open SOS request"}
+            {plan.id === "medical"
+              ? "Request medical help"
+              : plan.id === "fire"
+                ? "Report fire or smoke"
+                : "Open SOS request"}
           </button>
         </section>
 
@@ -128,7 +132,7 @@ export default function RecoveryPage() {
                   >
                     {phase.label.split(" — ")[0]}
                   </span>
-                  <span className="min-w-0 flex-1 truncate font-display text-[15px] uppercase tracking-[0.05em] text-[var(--sp-ink)]">
+                  <span className="min-w-0 flex-1 font-display text-[15px] uppercase leading-tight tracking-[0.05em] text-[var(--sp-ink)]">
                     {phase.label.split(" — ")[1] ?? phase.label}
                   </span>
                   <ChevronDown
@@ -146,9 +150,11 @@ export default function RecoveryPage() {
                         <p className="mt-0.5 text-[11.5px] leading-relaxed text-[var(--sp-muted)]">
                           {item.action}
                         </p>
-                        <p className="mt-0.5 text-[10px] uppercase tracking-[0.06em] text-[var(--sp-brand-ink)]">
-                          {item.responsible}
-                        </p>
+                                                {item.responsible ? (
+                          <p className="mt-0.5 text-[10px] uppercase tracking-[0.06em] text-[var(--sp-brand-ink)]">
+                            {item.responsible}
+                          </p>
+                        ) : null}
                       </li>
                     ))}
                   </ul>
@@ -340,9 +346,9 @@ export default function RecoveryPage() {
         </div>
 
         <p className="px-1 pb-2 text-[10.5px] leading-relaxed text-[var(--sp-subtle)]">
-          Adapted from the airport recovery plan (earthquake, bomb threat, serious injury). Keep your
-          boarding pass, baggage tags and any incident reference for airline and insurance claims.
-          This is prototype content, not an approved airport procedure.
+          Adapted from the airport recovery plan (earthquake, fire, serious injury and medical
+          emergency). Keep your boarding pass, baggage tags and any incident reference for airline
+          and insurance claims. This is prototype content, not an approved airport procedure.
         </p>
       </div>
     </main>
