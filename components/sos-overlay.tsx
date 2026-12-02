@@ -17,6 +17,7 @@ import {
   sosCategories,
   sosDefaultLocation,
   sosStatusLabels,
+  type SosCategory,
   type SosRequest,
   type SosStatus,
 } from "@/lib/data";
@@ -77,6 +78,19 @@ export default function SosOverlay() {
   const live = created
     ? sosRequests.find((request) => request.id === created.id) ?? created
     : null;
+
+  const sendInstant = (item: SosCategory) => {
+    const request = createSosRequest({
+      categoryId: item.id,
+      description: "",
+      location,
+      notifyContact,
+      channel: "call",
+    });
+    setCreated(request);
+    setError(null);
+    setStep("result");
+  };
 
   return (
     <div
@@ -156,6 +170,27 @@ export default function SosOverlay() {
                 >
                   Change category
                 </button>
+              </div>
+
+              <div className="rounded-2xl border border-[var(--sp-brand-line)]/40 bg-[var(--sp-brand-fill)]/10 p-3">
+                <p className="text-[12px] font-semibold text-[var(--sp-ink)]">Need help right now? Call instantly</p>
+                <p className="mt-0.5 text-[10.5px] leading-relaxed text-[var(--sp-muted)]">
+                  One tap sends {category.routedTo} your location and opens the mock emergency line — no typing
+                  needed.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => sendInstant(category)}
+                  className="ribbon mt-2 flex h-11 w-full items-center justify-center gap-2 rounded-xl text-[12px] font-semibold uppercase tracking-[0.08em] text-[var(--sp-on-brand)] active:scale-[.99]"
+                >
+                  <PhoneIcon className="h-4 w-4" /> Call now · instant dispatch
+                </button>
+              </div>
+
+              <div className="flex items-center gap-2 text-[9.5px] uppercase tracking-[0.12em] text-[var(--sp-subtle)]">
+                <span className="h-px flex-1 bg-[var(--sp-line-strong)]" />
+                or type the problem
+                <span className="h-px flex-1 bg-[var(--sp-line-strong)]" />
               </div>
 
               <label className="block">
@@ -281,6 +316,7 @@ export default function SosOverlay() {
                     description,
                     location,
                     notifyContact,
+                    channel: "message",
                   });
                   setCreated(request);
                   setStep("result");
@@ -311,8 +347,10 @@ export default function SosOverlay() {
                 Request received
               </h2>
               <p className="mx-auto mt-1.5 max-w-[300px] text-[12px] leading-relaxed text-[var(--sp-body)]">
-                {live.routedTo} has the request for {live.categoryLabel.toLowerCase()}. A marshal is
-                being dispatched to your location in this simulation.
+                {live.routedTo} has the request for {live.categoryLabel.toLowerCase()}.
+                {live.channel === "call"
+                  ? " Stay on the line — a marshal is being dispatched to your location in this simulation."
+                  : " A marshal is being dispatched to your location in this simulation."}
               </p>
 
               <div className="mt-4 rounded-xl border border-[var(--sp-line)] bg-[var(--sp-tint)] p-3 text-left">
@@ -324,10 +362,17 @@ export default function SosOverlay() {
                 </p>
                 <p className="mt-1 text-[10.5px] leading-relaxed text-[var(--sp-muted)]">
                   {live.categoryLabel} · {live.location} · {live.createdAt}
+                  {live.channel === "call" ? " · Instant call" : ""}
                 </p>
-                <p className="mt-1 line-clamp-2 text-[10.5px] italic leading-relaxed text-[var(--sp-muted)]">
-                  “{live.description}”
-                </p>
+                {live.description ? (
+                  <p className="mt-1 line-clamp-2 text-[10.5px] italic leading-relaxed text-[var(--sp-muted)]">
+                    “{live.description}”
+                  </p>
+                ) : (
+                  <p className="mt-1 text-[10.5px] italic leading-relaxed text-[var(--sp-muted)]">
+                    Instant call — no written description.
+                  </p>
+                )}
               </div>
 
               <ol className="mt-3 space-y-2 text-left">
@@ -364,17 +409,10 @@ export default function SosOverlay() {
                 </p>
               )}
 
-              <a
-                href="tel:5550199"
-                className="mt-4 flex h-11 w-full items-center justify-center gap-2 rounded-2xl border border-[var(--sp-brand-line)]/40 text-[12px] font-semibold text-[var(--sp-brand-ink)]"
-              >
-                <PhoneIcon className="h-4 w-4" /> Call 555-0199 (mock line)
-              </a>
-
               <Link
                 href="/profile"
                 onClick={closeSos}
-                className="mt-2 flex h-10 w-full items-center justify-center rounded-xl text-[11px] uppercase tracking-[0.12em] text-[var(--sp-muted)]"
+                className="mt-4 flex h-10 w-full items-center justify-center rounded-xl text-[11px] uppercase tracking-[0.12em] text-[var(--sp-muted)]"
               >
                 My assistance requests
               </Link>

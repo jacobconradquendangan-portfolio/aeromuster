@@ -152,6 +152,7 @@ export default function ProfilePage() {
                     </p>
                     <p className="text-[10.5px] text-[var(--sp-muted)]">
                       Ref {request.ref} · {request.createdAt}
+                      {request.channel === "call" ? " · Instant call" : ""}
                     </p>
                   </div>
                   <span
@@ -161,7 +162,7 @@ export default function ProfilePage() {
                   </span>
                 </div>
                 <p className="mt-1 line-clamp-2 text-[11.5px] leading-relaxed text-[var(--sp-muted)]">
-                  “{request.description}”
+                  {request.description ? `“${request.description}”` : "Instant call — no written description."}
                 </p>
                 <p className="mt-1 text-[10.5px] text-[var(--sp-subtle)]">
                   {request.routedTo} · {request.location}

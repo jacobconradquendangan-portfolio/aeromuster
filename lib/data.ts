@@ -369,6 +369,7 @@ export type SosRequest = {
   description: string;
   location: string;
   notifyContact: boolean;
+  channel: "call" | "message";
   createdAt: string;
   status: SosStatus;
 };

@@ -45,6 +45,7 @@ export type NewSosInput = {
   description: string;
   location: string;
   notifyContact: boolean;
+  channel: "call" | "message";
 };
 
 type SosState = { open: boolean; categoryId?: string };
@@ -207,6 +208,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         description: input.description.trim(),
         location: input.location.trim() || "Terminal 3",
         notifyContact: input.notifyContact,
+        channel: input.channel,
         createdAt: stamp(),
         status: "received",
       };
