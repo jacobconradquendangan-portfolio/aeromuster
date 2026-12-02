@@ -837,10 +837,11 @@ function pickIntent(input: string): Intent | null {
 }
 
 function initialMessage(displayName: string): Message {
+  const greeting = displayName ? `Hi ${displayName}` : "Hello";
   return {
     id: 0,
     from: "bot",
-    text: `Hi ${displayName}, I'm the SafePass assistant. Ask a question, tap Commands to browse topics, or type /help to see every slash command.`,
+    text: `${greeting}, I'm the SafePass assistant. Ask a question, tap Commands to browse topics, or type /help to see every slash command.`,
     suggestions: ["/help", "App tutorial"],
   };
 }
@@ -849,7 +850,7 @@ const ackPattern = /^(?:yes|yeah|yep|ok(?:ay)?|sure|more|go on|and|then|next)[\s
 
 export default function ChatBar({ placeholder = "Ask SafePass" }: { placeholder?: string }) {
   const [open, setOpen] = useState(false);
-  const { profile } = useApp();
+  const { profile, profileReady } = useApp();
 
   return (
     <>
@@ -871,7 +872,11 @@ export default function ChatBar({ placeholder = "Ask SafePass" }: { placeholder?
           <RobotIcon className="h-6 w-6" />
         </button>
       </div>
-      <ChatSheet open={open} onClose={() => setOpen(false)} displayName={profile.name} />
+      <ChatSheet
+        open={open}
+        onClose={() => setOpen(false)}
+        displayName={profileReady ? profile.name : ""}
+      />
     </>
   );
 }
@@ -1076,8 +1081,8 @@ function ChatSheet({
         ? {
             ...intent,
             reply: inTagalog
-              ? `Kumusta, ${displayName}! Makakatulong ako sa mga gate, evacuation, medical help, hotlines at paggamit ng SafePass. Ano ang kailangan mo?`
-              : `Hi ${displayName} — I'm the SafePass assistant. I can list all 12 gates, run through the app's screens, walk you through an evacuation, find the right hotline or help after an incident. What do you need?`,
+              ? `${displayName ? `Kumusta, ${displayName}!` : "Kumusta!"} Makakatulong ako sa mga gate, evacuation, medical help, hotlines at paggamit ng SafePass. Ano ang kailangan mo?`
+              : `${displayName ? `Hi ${displayName} —` : "Hello —"} I'm the SafePass assistant. I can list all 12 gates, run through the app's screens, walk you through an evacuation, find the right hotline or help after an incident. What do you need?`,
           }
         : intent;
     lastIntent.current = response;

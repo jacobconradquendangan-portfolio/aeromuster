@@ -73,29 +73,33 @@ export default function ProfilePage() {
         <div className="card relative overflow-hidden rounded-2xl p-4">
           <div className="flex items-center gap-4">
             <div className="relative shrink-0">
-              {profile.image ? (
-                <img
-                  src={profile.image}
-                  alt={profile.name}
-                  className="h-[92px] w-[92px] rounded-full border-2 border-[var(--sp-brand-line)]/40 object-cover shadow-[0_0_22px_rgba(255,60,60,.25)]"
-                />
-              ) : (
-                <div
-                  role="img"
-                  aria-label={`${profile.name} profile image placeholder`}
-                  className="grid h-[92px] w-[92px] place-items-center rounded-full border-2 border-[var(--sp-brand-line)]/40 bg-[var(--sp-tint)] text-[var(--sp-muted)] shadow-[0_0_22px_rgba(255,60,60,.25)]"
-                >
-                  <ProfileIcon className="h-14 w-14" />
-                </div>
+              {profileReady && (
+                <>
+                  {profile.image ? (
+                    <img
+                      src={profile.image}
+                      alt={profile.name}
+                      className="h-[92px] w-[92px] rounded-full border-2 border-[var(--sp-brand-line)]/40 object-cover shadow-[0_0_22px_rgba(255,60,60,.25)]"
+                    />
+                  ) : (
+                    <div
+                      role="img"
+                      aria-label={`${profile.name} profile image placeholder`}
+                      className="grid h-[92px] w-[92px] place-items-center rounded-full border-2 border-[var(--sp-brand-line)]/40 bg-[var(--sp-tint)] text-[var(--sp-muted)] shadow-[0_0_22px_rgba(255,60,60,.25)]"
+                    >
+                      <ProfileIcon className="h-14 w-14" />
+                    </div>
+                  )}
+                  <span className="ribbon absolute -bottom-1 right-0 grid h-8 w-8 place-items-center rounded-full border-2 border-[var(--sp-line)] text-[var(--sp-on-brand)]">
+                    <CameraIcon className="h-4 w-4" />
+                  </span>
+                </>
               )}
-              <span className="ribbon absolute -bottom-1 right-0 grid h-8 w-8 place-items-center rounded-full border-2 border-[var(--sp-line)] text-[var(--sp-on-brand)]">
-                <CameraIcon className="h-4 w-4" />
-              </span>
             </div>
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-1.5">
                 <h1 className="truncate font-display text-[26px] font-semibold uppercase leading-none tracking-[0.02em] text-[var(--sp-ink)]">
-                  {profile.name}{profile.age ? `, ${profile.age}` : ""}
+                  {profileReady && `${profile.name}${profile.age ? `, ${profile.age}` : ""}`}
                 </h1>
                 <span
                   aria-label="Verified passenger"
@@ -104,12 +108,6 @@ export default function ProfilePage() {
                   <CheckIcon className="h-3 w-3" />
                 </span>
               </div>
-              <div className="relative mt-2.5 h-2 w-full max-w-[150px] overflow-hidden rounded-full bg-[var(--sp-track)]">
-                <div className="h-full w-[82%] rounded-full bg-[linear-gradient(90deg,#f0b429,#ffd97a)]" />
-              </div>
-              <p className="mt-1.5 font-display text-[10px] uppercase tracking-[0.18em] text-[var(--sp-warning-ink)]">
-                Profile 82% complete
-              </p>
             </div>
           </div>
 
@@ -150,7 +148,9 @@ export default function ProfilePage() {
           {profileFields.slice(2, 5).map((field) => (
             <div key={field.key} className="flex gap-2 text-[12.5px] leading-relaxed">
               <span className="shrink-0 font-semibold text-[var(--sp-ink)]">{field.label}:</span>
-              <span className="min-w-0 text-[var(--sp-body)]">{profile[field.key]}</span>
+              <span className="min-w-0 text-[var(--sp-body)]">
+                {profileReady ? profile[field.key] : ""}
+              </span>
             </div>
           ))}
         </div>
@@ -164,8 +164,10 @@ export default function ProfilePage() {
           {profileFields.slice(5).map((field) => (
             <div key={field.key} className="flex gap-2 text-[12.5px] leading-relaxed">
               <span className="shrink-0 font-semibold text-[var(--sp-ink)]">{field.label}:</span>
-              <span className="min-w-0 flex-1 text-[var(--sp-body)]">{profile[field.key]}</span>
-              {field.key === "emergencyContactPhone" && (
+              <span className="min-w-0 flex-1 text-[var(--sp-body)]">
+                {profileReady ? profile[field.key] : ""}
+              </span>
+              {profileReady && field.key === "emergencyContactPhone" && (
                 <a
                   href={`tel:${profile.emergencyContactPhone.replace(/\D/g, "")}`}
                   aria-label="Call emergency contact"

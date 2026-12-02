@@ -20,7 +20,7 @@ export default function Header({
   right = "tools",
 }: Props) {
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const { profile } = useApp();
+  const { profile, profileReady } = useApp();
   const centered = align === "center";
 
   return (
@@ -81,23 +81,27 @@ export default function Header({
               </button>
             )}
             {(right === "tools" || right === "avatar") && (
-              <Link
-                href="/profile"
-                aria-label="Open profile"
-                className="h-9 w-9 overflow-hidden rounded-full border border-[var(--sp-brand-line)]/40 shadow-[0_0_14px_rgba(255,70,70,0.35)]"
-              >
-                {profile.image ? (
-                  <img
-                    src={profile.image}
-                    alt={profile.name}
-                    className="h-full w-full object-cover"
-                  />
-                ) : (
-                  <span className="grid h-full w-full place-items-center bg-[var(--sp-tint)] text-[var(--sp-muted)]">
-                    <ProfileIcon className="h-6 w-6" />
-                  </span>
-                )}
-              </Link>
+              profileReady ? (
+                <Link
+                  href="/profile"
+                  aria-label="Open profile"
+                  className="h-9 w-9 overflow-hidden rounded-full border border-[var(--sp-brand-line)]/40 shadow-[0_0_14px_rgba(255,70,70,0.35)]"
+                >
+                  {profile.image ? (
+                    <img
+                      src={profile.image}
+                      alt={profile.name}
+                      className="h-full w-full object-cover"
+                    />
+                  ) : (
+                    <span className="grid h-full w-full place-items-center bg-[var(--sp-tint)] text-[var(--sp-muted)]">
+                      <ProfileIcon className="h-6 w-6" />
+                    </span>
+                  )}
+                </Link>
+              ) : (
+                <span className="h-9 w-9" aria-hidden />
+              )
             )}
           </div>
         </div>
