@@ -10,6 +10,19 @@ type ChatLink = { href: string; label: string };
 
 type ChatSection = { label: string; text: string };
 
+type ChatCommand = {
+  command: string;
+  aliases?: string[];
+  usage: string;
+  example?: string;
+  description: string;
+  prompt?: string;
+  link?: ChatLink;
+  reply?: string;
+};
+
+type ChatCommandGroup = { label: string; commands: ChatCommand[] };
+
 type Message = {
   id: number;
   from: "bot" | "user";
@@ -17,6 +30,7 @@ type Message = {
   sections?: ChatSection[];
   links?: ChatLink[];
   suggestions?: string[];
+  showCommands?: boolean;
 };
 type Intent = {
   id: string;
@@ -26,6 +40,7 @@ type Intent = {
   links?: ChatLink[];
   suggestions?: string[];
   followUp?: string;
+  showCommands?: boolean;
 };
 
 const quickPrompts = [
@@ -44,6 +59,220 @@ const recoveryLink: ChatLink = { href: "/recovery", label: "Recovery plan" };
 const navLink: ChatLink = { href: "/navigate", label: "Find a gate" };
 const exploreLink: ChatLink = { href: "/explore", label: "Explore terminal" };
 const alertsLink: ChatLink = { href: "/alerts", label: "View alerts" };
+const homeLink: ChatLink = { href: "/", label: "Home" };
+const profileLink: ChatLink = { href: "/profile", label: "Open profile" };
+
+const commandGroups: ChatCommandGroup[] = [
+  {
+    label: "Emergency",
+    commands: [
+      { command: "/sos", usage: "/sos", description: "How the SOS request works", prompt: "sos" },
+      { command: "/fire", usage: "/fire", description: "Fire and smoke guidance", prompt: "fire" },
+      {
+        command: "/earthquake",
+        usage: "/earthquake",
+        description: "Earthquake safety steps",
+        prompt: "earthquake",
+      },
+      {
+        command: "/evacuate",
+        aliases: ["/evacuation"],
+        usage: "/evacuate",
+        description: "Evacuation steps and exits",
+        prompt: "evacuation",
+      },
+      {
+        command: "/medical",
+        usage: "/medical",
+        description: "Find medical help",
+        prompt: "medical help",
+      },
+      {
+        command: "/police",
+        usage: "/police",
+        description: "Airport police and security",
+        prompt: "police",
+      },
+      {
+        command: "/suspicious",
+        aliases: ["/suspicious-item"],
+        usage: "/suspicious",
+        description: "What to do about an unattended item",
+        prompt: "suspicious item",
+      },
+      {
+        command: "/lost-person",
+        usage: "/lost-person",
+        description: "Help finding someone",
+        prompt: "missing person",
+      },
+      {
+        command: "/exit",
+        usage: "/exit",
+        description: "Exit and assembly guidance",
+        prompt: "nearest exit",
+      },
+    ],
+  },
+  {
+    label: "Find your way",
+    commands: [
+      {
+        command: "/gates",
+        aliases: ["/all-gates"],
+        usage: "/gates",
+        description: "List every gate by level",
+        prompt: "all gates",
+      },
+      {
+        command: "/gate",
+        usage: "/gate <number>",
+        example: "/gate 7",
+        description: "Get directions to a gate",
+      },
+      {
+        command: "/map",
+        usage: "/map",
+        description: "Open the emergency map",
+        link: mapLink,
+        reply: "Open the Emergency Map.",
+      },
+      {
+        command: "/explore",
+        usage: "/explore",
+        description: "Browse terminal places",
+        link: exploreLink,
+        reply: "Browse places and facilities in Explore.",
+      },
+      {
+        command: "/navigate",
+        usage: "/navigate",
+        description: "Open gate and destination directions",
+        link: navLink,
+        reply: "Choose a destination in Navigate for directions.",
+      },
+      {
+        command: "/facilities",
+        usage: "/facilities",
+        description: "Find terminal facilities",
+        prompt: "facilities",
+      },
+      {
+        command: "/accessibility",
+        usage: "/accessibility",
+        description: "Accessibility and mobility help",
+        prompt: "accessibility",
+      },
+    ],
+  },
+  {
+    label: "Support",
+    commands: [
+      {
+        command: "/hotlines",
+        usage: "/hotlines",
+        description: "Show emergency contact numbers",
+        prompt: "hotlines",
+      },
+      {
+        command: "/lost-baggage",
+        aliases: ["/baggage"],
+        usage: "/lost-baggage",
+        description: "Lost & Found and baggage help",
+        prompt: "lost baggage",
+      },
+      {
+        command: "/flight",
+        usage: "/flight",
+        description: "Flight disruption guidance",
+        prompt: "flight disruption",
+      },
+      {
+        command: "/recovery",
+        usage: "/recovery",
+        description: "Steps after an incident",
+        prompt: "recovery plan",
+      },
+      {
+        command: "/alerts",
+        usage: "/alerts",
+        description: "Open airport notices",
+        link: alertsLink,
+        reply: "View the latest airport notices.",
+      },
+      {
+        command: "/services",
+        usage: "/services",
+        description: "Open emergency and government services",
+        link: servicesLink,
+        reply: "Browse airport and government service contacts.",
+      },
+    ],
+  },
+  {
+    label: "SafePass app",
+    commands: [
+      {
+        command: "/features",
+        aliases: ["/app-features"],
+        usage: "/features",
+        description: "Summarize what the app can do",
+        prompt: "App features",
+      },
+      {
+        command: "/tutorial",
+        aliases: ["/tour"],
+        usage: "/tutorial",
+        description: "Step-by-step app walkthrough",
+        prompt: "App tutorial",
+      },
+      {
+        command: "/settings",
+        usage: "/settings",
+        description: "Explain text, notification and theme settings",
+        prompt: "settings",
+      },
+      {
+        command: "/profile",
+        usage: "/profile",
+        description: "Open saved contacts and requests",
+        link: profileLink,
+        reply: "Open your SafePass profile.",
+      },
+      {
+        command: "/home",
+        usage: "/home",
+        description: "Return to the home screen",
+        link: homeLink,
+        reply: "Return to the SafePass home screen.",
+      },
+      { command: "/demo", usage: "/demo", description: "Explain demo limitations", prompt: "demo" },
+      {
+        command: "/hello",
+        aliases: ["/hi"],
+        usage: "/hello",
+        description: "Say hello",
+        prompt: "hello",
+      },
+      { command: "/thanks", usage: "/thanks", description: "Say thanks", prompt: "thanks" },
+      {
+        command: "/bye",
+        aliases: ["/goodbye"],
+        usage: "/bye",
+        description: "End the chat",
+        prompt: "bye",
+      },
+      {
+        command: "/help",
+        aliases: ["/commands"],
+        usage: "/help",
+        description: "List every chatbot command",
+      },
+    ],
+  },
+];
+
+const allCommands = commandGroups.flatMap((group) => group.commands);
 
 const gateSpots = navSpots.filter((spot) => spot.group === "Gates");
 
@@ -372,7 +601,8 @@ function initialMessage(): Message {
   return {
     id: 0,
     from: "bot",
-    text: "Hi Jane, I'm the SafePass assistant. Ask me about all the gates, what this app can do, exits, hotlines or what to do during an emergency.",
+    text: "Hi Jane, I'm the SafePass assistant. Ask a question, tap Commands to browse topics, or type /help to see every slash command.",
+    suggestions: ["/help", "App tutorial"],
   };
 }
 
@@ -410,6 +640,7 @@ function ChatSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   const [messages, setMessages] = useState<Message[]>([initialMessage()]);
   const [value, setValue] = useState("");
   const [thinking, setThinking] = useState(false);
+  const [commandMenuOpen, setCommandMenuOpen] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const nextId = useRef(1);
@@ -434,12 +665,74 @@ function ChatSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   );
 
   function respond(raw: string): Omit<Intent, "id" | "patterns"> {
-    const input = raw
+    let input = raw
       .toLowerCase()
       .replace(/[’‘]/g, "'")
       .replace(/\s+/g, " ")
       .trim();
 
+    const commandMatch = input.match(/^\/([a-z-]+)(?:\s+(.*))?$/);
+    if (commandMatch) {
+      const commandName = `/${commandMatch[1]}`;
+      const argument = commandMatch[2]?.trim();
+
+      if (commandName === "/help" || commandName === "/commands") {
+        lastIntent.current = null;
+        return {
+          reply: "Choose a command below to run it. For a specific gate, use /gate <number>.",
+          showCommands: true,
+        };
+      }
+
+      const command = allCommands.find(
+        (item) => item.command === commandName || item.aliases?.includes(commandName),
+      );
+      if (!command) {
+        lastIntent.current = null;
+        return {
+          reply: `I don't recognize ${commandName}. Type /help to see the available commands.`,
+          suggestions: ["/help"],
+        };
+      }
+
+      if (commandName === "/gate") {
+        const gateNumber = argument?.match(/^\d{1,2}$/)?.[0];
+        const gate = gateNumber
+          ? gateSpots.find((spot) => spot.id === `gate-${gateNumber}`)
+          : undefined;
+        if (!gate) {
+          lastIntent.current = null;
+          return {
+            reply: "Use /gate followed by a valid gate number, such as /gate 7. Type /gates to see all gates.",
+            suggestions: ["/gates"],
+          };
+        }
+        input = `gate ${gateNumber}`;
+      } else {
+        if (argument) {
+          lastIntent.current = null;
+          return {
+            reply: `${command.usage} doesn't take an extra value. Type /help to see command formats.`,
+            suggestions: ["/help"],
+          };
+        }
+        if (commandName === "/settings") {
+          lastIntent.current = null;
+          return {
+            reply: "Close this assistant and tap the gear icon in the header to change text size, notifications or the dark theme.",
+          };
+        }
+        if (command.link) {
+          lastIntent.current = null;
+          return {
+            reply: command.reply ?? `Opening ${command.link.label}.`,
+            links: [command.link],
+          };
+        }
+        input = command.prompt ?? "";
+      }
+    }
+
     if (ackPattern.test(input) && lastIntent.current?.followUp) {
       return { reply: lastIntent.current.followUp, links: lastIntent.current.links };
     }
@@ -475,6 +768,7 @@ function ChatSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
     if (!text || thinking) return;
 
     setValue("");
+    setCommandMenuOpen(false);
     setMessages((current) => [...current, { id: nextId.current++, from: "user", text }]);
     setThinking(true);
 
@@ -490,6 +784,7 @@ function ChatSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
           sections: result.sections,
           links: result.links,
           suggestions: result.suggestions,
+          showCommands: result.showCommands,
         },
       ]);
       setThinking(false);
@@ -503,6 +798,7 @@ function ChatSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
     lastIntent.current = null;
     setThinking(false);
     setValue("");
+    setCommandMenuOpen(false);
     setMessages([initialMessage()]);
   }
 
@@ -516,7 +812,15 @@ function ChatSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   return (
     <Sheet open={open} onClose={onClose} title="SafePass Assistant" subtitle="Offline safety guide · not a live operator">
       <div className="flex h-[58dvh] flex-col">
-        <div className="mb-2 flex justify-end">
+        <div className="mb-2 flex items-center justify-between">
+          <button
+            type="button"
+            onClick={() => setCommandMenuOpen((current) => !current)}
+            aria-expanded={commandMenuOpen}
+            className="rounded-full border border-[var(--sp-brand-line)]/50 px-2.5 py-1 text-[10.5px] font-semibold text-[var(--sp-brand-ink)] active:scale-95"
+          >
+            {commandMenuOpen ? "Hide commands" : "Commands"}
+          </button>
           <button
             type="button"
             onClick={reset}
@@ -550,6 +854,33 @@ function ChatSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
                 }`}
               >
                 {message.text}
+                {message.from === "bot" && message.showCommands && (
+                  <div className="mt-2 space-y-1.5">
+                    {commandGroups.map((group) => (
+                      <div
+                        key={group.label}
+                        className="rounded-xl border border-[var(--sp-line)] bg-[var(--sp-bg)]/70 px-2.5 py-2"
+                      >
+                        <span className="block text-[9.5px] font-semibold uppercase tracking-[0.1em] text-[var(--sp-brand-ink)]">
+                          {group.label}
+                        </span>
+                        <div className="mt-1.5 flex flex-wrap gap-1">
+                          {group.commands.map((command) => (
+                            <button
+                              key={command.command}
+                              type="button"
+                              onClick={() => send(command.example ?? command.command)}
+                              aria-label={`${command.usage}: ${command.description}`}
+                              className="rounded-full border border-[var(--sp-line-strong)] bg-[var(--sp-tint)] px-2 py-1 text-[10px] text-[var(--sp-body)] active:scale-95"
+                            >
+                              {command.usage}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
                 {message.from === "bot" && (message.sections?.length ?? 0) > 0 && (
                   <ul className="mt-2 space-y-1.5">
                     {message.sections?.map((section) => (
@@ -613,18 +944,54 @@ function ChatSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
           )}
         </div>
 
-        <div className="no-scrollbar -mx-1 flex gap-1.5 overflow-x-auto pb-3">
-          {quickPrompts.map((prompt) => (
-            <button
-              key={prompt}
-              type="button"
-              onClick={() => send(prompt)}
-              className="shrink-0 rounded-full border border-[var(--sp-line-strong)] bg-[var(--sp-tint)] px-3 py-1.5 text-[11px] text-[var(--sp-body)] active:scale-95"
-            >
-              {prompt}
-            </button>
-          ))}
-        </div>
+        {commandMenuOpen ? (
+          <div className="no-scrollbar mb-3 max-h-40 space-y-1.5 overflow-y-auto">
+            {commandGroups.map((group) => (
+              <details
+                key={group.label}
+                className="overflow-hidden rounded-xl border border-[var(--sp-line)] bg-[var(--sp-tint)]"
+              >
+                <summary className="flex cursor-pointer items-center justify-between px-3 py-2 text-[11px] font-semibold text-[var(--sp-ink)]">
+                  {group.label}
+                  <span className="text-[10px] font-normal text-[var(--sp-muted)]">
+                    {group.commands.length} commands
+                  </span>
+                </summary>
+                <div className="grid grid-cols-2 gap-1.5 border-t border-[var(--sp-line)] p-2">
+                  {group.commands.map((command) => (
+                    <button
+                      key={command.command}
+                      type="button"
+                      onClick={() => send(command.example ?? command.command)}
+                      aria-label={`${command.usage}: ${command.description}`}
+                      className="flex min-w-0 flex-col items-start rounded-lg border border-[var(--sp-line)] bg-[var(--sp-bg)] px-2.5 py-2 text-left active:scale-[.99]"
+                    >
+                      <span className="max-w-full truncate text-[11px] font-semibold text-[var(--sp-brand-ink)]">
+                        {command.usage}
+                      </span>
+                      <span className="mt-0.5 text-[10px] leading-tight text-[var(--sp-muted)]">
+                        {command.description}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </details>
+            ))}
+          </div>
+        ) : (
+          <div className="no-scrollbar -mx-1 flex gap-1.5 overflow-x-auto pb-3">
+            {quickPrompts.map((prompt) => (
+              <button
+                key={prompt}
+                type="button"
+                onClick={() => send(prompt)}
+                className="shrink-0 rounded-full border border-[var(--sp-line-strong)] bg-[var(--sp-tint)] px-3 py-1.5 text-[11px] text-[var(--sp-body)] active:scale-95"
+              >
+                {prompt}
+              </button>
+            ))}
+          </div>
+        )}
 
         <form
           onSubmit={(event) => {
