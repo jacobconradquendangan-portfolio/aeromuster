@@ -31,8 +31,8 @@ type Intent = {
 const quickPrompts = [
   "All gates",
   "App features",
+  "App tutorial",
   "Nearest exit",
-  "Where is Gate 7?",
   "Medical help",
   "Lost baggage",
 ];
@@ -42,6 +42,8 @@ const evacuationLink: ChatLink = { href: "/evacuation", label: "Evacuation steps
 const servicesLink: ChatLink = { href: "/services", label: "Hotlines" };
 const recoveryLink: ChatLink = { href: "/recovery", label: "Recovery plan" };
 const navLink: ChatLink = { href: "/navigate", label: "Find a gate" };
+const exploreLink: ChatLink = { href: "/explore", label: "Explore terminal" };
+const alertsLink: ChatLink = { href: "/alerts", label: "View alerts" };
 
 const gateSpots = navSpots.filter((spot) => spot.group === "Gates");
 
@@ -55,16 +57,18 @@ const allGatesPattern = [
 ];
 
 /* Built from navSpots so the answer stays in step with the gates on the map. */
-function gateOverview(): string {
+function gateOverview(): ChatSection[] {
   const levels = [...new Set(gateSpots.map((spot) => spot.level))];
-  const groups = levels.map((level) => {
+  return levels.map((level) => {
     const onLevel = gateSpots.filter((spot) => spot.level === level);
     const numbers = onLevel.map((spot) => spot.name.replace("Gate ", ""));
     const wing = onLevel[0]?.landmark.split(",")[0] ?? level;
     const label = numbers.length > 1 ? "Gates" : "Gate";
-    return `${level} (${wing}): ${label} ${numbers.join(", ")}`;
+    return {
+      label: `${level} · ${wing}`,
+      text: `${label} ${numbers.join(", ")}`,
+    };
   });
-  return `Terminal 3 has ${gateSpots.length} gates. ${groups.join(" · ")}. Every gate is pinned on the Emergency Map, and Navigate gives step-by-step directions to whichever one you pick.`;
 }
 
 const allServices = [...emergencyServices, ...governmentServices];
@@ -120,7 +124,7 @@ const intents: Intent[] = [
     reply:
       "Leave your bags, follow the red exit signs and use the stairs — never the lifts or escalators. Assembly Area C is the open car park across from the terminal entrance. Airport marshals give the all-clear there.",
     links: [evacuationLink, mapLink],
-    suggestions: ["Where is Gate 7?", "Medical help", "Hotlines"],
+    suggestions: ["All gates", "Medical help", "Hotlines"],
     followUp:
       "Exits are numbered by level on the Emergency Map: open it and pick Levels 1–2 or Level 3 to see the two closest to you.",
   },
@@ -167,9 +171,49 @@ const intents: Intent[] = [
     reply:
       "Lost & Found is on Level 1, Arrivals, beside the information desk. Bring your baggage tag and a valid ID; for items left at security, ask the PNP desk on Level 2. Report a missing checked bag to your airline's baggage desk before you leave the terminal.",
     links: [servicesLink],
-    suggestions: ["Hotlines", "Where is Gate 7?", "Recovery plan"],
+    suggestions: ["Hotlines", "All gates", "Recovery plan"],
   },
   {
+    id: "tutorial",
+    patterns: [
+      /\b(?:app|safepass)\s+(?:features?|screens?)\s+(?:flow|tour|tutorial)\b/,
+      /\b(?:app|safepass)\s+(?:tutorial|tour)\b/,
+      /how (?:do|can) i use (?:the )?(?:app|safepass)\b/,
+      /how does (?:the )?(?:app|safepass) work/,
+      /walk me through (?:the )?(?:app|safepass)/,
+      /where should i start with (?:the )?(?:app|safepass)/,
+    ],
+    reply: "Follow this quick path to get familiar with SafePass.",
+    sections: [
+      {
+        label: "1. Start at Home",
+        text: "Check the latest notices, open the assistant for a question, or choose a feature card to continue.",
+      },
+      {
+        label: "2. Find your way",
+        text: "Use Explore to browse terminal places, or Navigate to choose a gate or destination and get directions.",
+      },
+      {
+        label: "3. Locate safety resources",
+        text: "Open the Emergency Map, choose a floor and look for exits, fire equipment, AEDs or the assembly area.",
+      },
+      {
+        label: "4. If an emergency happens",
+        text: "Follow airport staff and announcements first. The Evacuation screen has prepared steps; SOS is only simulated in this demo.",
+      },
+      {
+        label: "5. Get support",
+        text: "Alerts show notices, Services lists contacts and Recovery explains what to do after an incident. Demo hotline numbers are fictional and do not reach agencies.",
+      },
+      {
+        label: "6. Make it yours",
+        text: "Profile holds your saved contact and requests. Settings can change text size, notifications and the dark theme.",
+      },
+    ],
+    links: [exploreLink, navLink, mapLink, evacuationLink, alertsLink, servicesLink, recoveryLink],
+    suggestions: ["App features", "Nearest exit", "How does SOS work?"],
+  },
+  {
     id: "features",
     patterns: [
       /feature/,
@@ -207,7 +251,7 @@ const intents: Intent[] = [
       },
     ],
     links: [mapLink, servicesLink],
-    suggestions: ["All gates", "Nearest exit", "Hotlines"],
+    suggestions: ["App tutorial", "All gates", "Nearest exit", "Hotlines"],
   },
   {
     id: "gate",
@@ -240,7 +284,7 @@ const intents: Intent[] = [
     reply:
       "The Recovery Plan screen walks you through the first hours after an incident: report and reference number, airline rebooking, accommodation, and the assistance desk on Level 1, Arrivals. Keep your boarding pass and any incident reference with you.",
     links: [recoveryLink, servicesLink],
-    suggestions: ["Hotlines", "Lost baggage", "Where is Gate 7?"],
+    suggestions: ["Hotlines", "Lost baggage", "All gates"],
   },
   {
     id: "facilities",
@@ -248,7 +292,7 @@ const intents: Intent[] = [
     reply:
       "Most facilities are on Level 1: washrooms near Arrivals and Departures, charging points and the information desk in the main hall, and ATMs and currency exchange on the landside concourse. Prayer rooms and the smoking area are outside the secured area.",
     links: [mapLink],
-    suggestions: ["Where is Gate 7?", "Nearest exit", "Hotlines"],
+    suggestions: ["All gates", "Nearest exit", "Hotlines"],
   },
   {
     id: "accessibility",
@@ -256,7 +300,7 @@ const intents: Intent[] = [
     reply:
       "Wheelchairs and staff assistance are free — request them at any information desk or through your airline at least 48 hours before departure. Lifts are the step-free route between levels; during an evacuation staff guide you to the nearest refuge point.",
     links: [servicesLink],
-    suggestions: ["Nearest exit", "Hotlines", "Where is Gate 7?"],
+    suggestions: ["Nearest exit", "Hotlines", "All gates"],
   },
   {
     id: "app",
@@ -264,7 +308,7 @@ const intents: Intent[] = [
     reply:
       "The Emergency Map, Evacuation steps and hotlines keep working offline once you've opened them. Use the gear icon for text size, notifications and the dark theme, and the Profile screen for your saved emergency contact.",
     links: [mapLink],
-    suggestions: ["Nearest exit", "Hotlines", "Where is Gate 7?"],
+    suggestions: ["Nearest exit", "Hotlines", "All gates"],
   },
   {
     id: "mock",
@@ -308,7 +352,7 @@ const fallback: Omit<Intent, "id" | "patterns"> = {
   reply:
     "I don't have that in the offline guide. I can list all 12 gates, explain what each screen of the app does, and help with evacuations, exits, medical help, lost items, hotlines, flight disruptions, accessibility and the SOS alert — or open the Emergency Map for the nearest way out.",
   links: [mapLink, servicesLink],
-  suggestions: ["Nearest exit", "Medical help", "Hotlines", "Where is Gate 7?"],
+  suggestions: ["Nearest exit", "Medical help", "Hotlines", "All gates"],
 };
 
 function pickIntent(input: string): Intent | null {
@@ -414,9 +458,10 @@ function ChatSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
 
     if (allGatesPattern.some((pattern) => pattern.test(input))) {
       return {
-        reply: gateOverview(),
+        reply: `Terminal 3 has ${gateSpots.length} gates. Here they are by level:`,
+        sections: gateOverview(),
         links: [mapLink, navLink],
-        suggestions: ["Where is Gate 7?", "Nearest exit", "Hotlines"],
+        suggestions: ["Nearest exit", "Hotlines"],
       };
     }
 
