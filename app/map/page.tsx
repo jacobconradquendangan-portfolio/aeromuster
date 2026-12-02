@@ -37,7 +37,7 @@ const pinCategory = (kind: MapPinKind): PinCategory =>
 const filters: { id: PinCategory; label: string }[] = [
   { id: "gates", label: "Gates" },
   { id: "equipment", label: "Fire & first aid" },
-  { id: "exits", label: "Exits & assembly" },
+  { id: "exits", label: "Exits" },
 ];
 
 function SpotParamWatcher({ onSpot }: { onSpot: (id: string) => void }) {
@@ -103,16 +103,18 @@ export default function MapPage() {
     centerRef.current = null;
     // The browser applies the new percentage width a tick after React commits, so
     // wait for layout before centering, otherwise the scroll offset is clamped to the old width.
+    const [aspectWidth, aspectHeight] = floor.aspect.split("/").map((part) => Number(part.trim()));
+    const ratio = aspectWidth > 0 && aspectHeight > 0 ? aspectWidth / aspectHeight : 1000 / 640;
     const timer = setTimeout(() => {
       const el = scrollerRef.current;
       if (!el) return;
       const planWidth = el.clientWidth * zoom;
-      const planHeight = planWidth * (floor.height / floor.width);
+      const planHeight = planWidth / ratio;
       el.scrollLeft = center.x * planWidth - el.clientWidth / 2;
       el.scrollTop = center.y * planHeight - el.clientHeight / 2;
     }, 100);
     return () => clearTimeout(timer);
-  }, [zoom, floor.height, floor.width]);
+  }, [zoom, floor.aspect]);
 
   const onPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
     if (event.pointerType !== "mouse" || event.button !== 0) return;
@@ -152,7 +154,9 @@ export default function MapPage() {
     const pin = mapPins.find((item) => item.spotId === spot.id);
     if (!pin) return;
     setFloorId(spot.floor);
-    setSelected(null);
+    setSelected(pin);
+    // Arriving from a link shows the plan with the pin highlighted; the card
+    // opens only when the passenger taps the pin.
     setSheetOpen(false);
     setHighlightId(pin.id);
     setZoom(1);
@@ -310,7 +314,7 @@ export default function MapPage() {
           <p className="mt-1.5 text-[12px] leading-relaxed text-[#e0b8b8]">
             {floorId === "12"
               ? "Terminal 3, Level 2 · central concourse, near Gate 7. The nearest emergency stairs are 40 m towards the main hall."
-              : "Your position is on the Level 1 & 2 plan — near Gate 7, central concourse. On this floor, the nearest exits are the north pier stairwells."}
+              : "Your position is on the Level 1 & 2 plan — near Gate 7, central concourse. On Level 3, the nearest exits are the north pier stairwells."}
           </p>
           <div className="mt-3 flex items-start gap-2 rounded-xl border border-[#43c288]/25 bg-[#43c288]/10 p-3">
             <ShieldCheckIcon className="mt-0.5 h-4 w-4 shrink-0 text-[#63d8a1]" />

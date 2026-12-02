@@ -85,7 +85,7 @@ function stamp(): string {
 function reference(): string {
   const year = new Date().getFullYear();
   const suffix = Math.floor(1000 + Math.random() * 9000);
-  return `AERO-${year}-${suffix}`;
+  return `SAFE-${year}-${suffix}`;
 }
 
 export function AppProvider({ children }: { children: ReactNode }) {

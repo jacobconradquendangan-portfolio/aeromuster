@@ -17,14 +17,14 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "AEROMUSTER — Airport Emergency Services",
+  title: "SafePass — Airport Emergency Services",
   description:
-    "AEROMUSTER is the passenger safety companion for Clark International Airport: emergency maps, evacuation procedures, hotlines and recovery guidance.",
-  applicationName: "AEROMUSTER",
+    "SafePass is the passenger safety companion for Clark International Airport: emergency maps, evacuation procedures, hotlines and recovery guidance.",
+  applicationName: "SafePass",
   icons: { icon: "/img/logo.png", apple: "/img/logo.png" },
   appleWebApp: {
     capable: true,
-    title: "AEROMUSTER",
+    title: "SafePass",
     statusBarStyle: "black-translucent",
   },
 };

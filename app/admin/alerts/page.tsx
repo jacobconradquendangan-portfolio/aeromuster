@@ -50,7 +50,7 @@ export default function AdminAlertsPage() {
               <input
                 value={code}
                 onChange={(event) => setCode(event.target.value)}
-                placeholder="AERO-DEMO"
+                placeholder="SAFE-DEMO"
                 autoComplete="off"
                 className="mt-1.5 h-11 w-full rounded-xl border border-white/12 bg-[#160307] px-3 text-[14px] tracking-[0.14em] text-[#ffe6e6] placeholder:text-[#a97c7c] focus:border-[#ff6b6b]/60 focus:outline-none"
               />
@@ -58,7 +58,7 @@ export default function AdminAlertsPage() {
 
             <p className="flex items-start gap-2 rounded-xl border border-[#f0b429]/30 bg-[#f0b429]/10 p-2.5 text-[10.5px] leading-relaxed text-[#ffd9a8]">
               <ClipboardIcon className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-              Demo passcode <span className="font-semibold">AERO-DEMO</span>. The gate exists to show
+              Demo passcode <span className="font-semibold">SAFE-DEMO</span>. The gate exists to show
               the authorized-administrator role; it stores nothing and protects nothing.
             </p>
 

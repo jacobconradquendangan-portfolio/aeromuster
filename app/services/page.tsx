@@ -11,7 +11,7 @@ export default function ServicesPage() {
 
   return (
     <main className="page-rise">
-      <Header title="AEROMUSTER" right="settings" />
+      <Header title="SafePass" right="settings" />
 
       <div className="px-4 pt-6">
         <div className="flex flex-col items-center">

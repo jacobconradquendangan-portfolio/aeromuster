@@ -1,5 +1,5 @@
-/* AEROMUSTER offline cache — safety content only, no personal data. */
-const CACHE = "aeromuster-offline-v2";
+/* SafePass offline cache — safety content only, no personal data. */
+const CACHE = "safepass-offline-v2";
 const PRECACHE = [
   "/",
   "/map",
@@ -52,6 +52,21 @@ self.addEventListener("fetch", (event) => {
           const cached = await caches.match(request);
           return cached || (await caches.match("/map")) || (await caches.match("/")) || Response.error();
         }),
+    );
+    return;
+  }
+
+  // Build assets (CSS, JS chunks, fonts): network first with a cached fallback, so an
+  // offline reload keeps its layout and scripts without pinning stale dev chunks.
+  if (url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/__nextjs_font/")) {
+    event.respondWith(
+      fetch(request)
+        .then((response) => {
+          const copy = response.clone();
+          caches.open(CACHE).then((cache) => cache.put(request, copy));
+          return response;
+        })
+        .catch(async () => (await caches.match(request)) || Response.error()),
     );
     return;
   }

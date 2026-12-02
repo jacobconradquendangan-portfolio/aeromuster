@@ -160,7 +160,7 @@ export default function RecoveryPage() {
 
         <section className="card rounded-2xl p-4">
           <p className="flex items-center gap-2 font-display text-base uppercase tracking-[0.1em] text-[#ffd9d9]">
-            <CheckIcon className="h-4 w-4" /> AEROMUSTER in this plan
+            <CheckIcon className="h-4 w-4" /> SafePass in this plan
           </p>
           <ul className="mt-2.5 space-y-2">
             {plan.integration.map((item) => (

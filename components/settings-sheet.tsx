@@ -62,7 +62,7 @@ export default function SettingsSheet({ open, onClose }: { open: boolean; onClos
   const [confirmReset, setConfirmReset] = useState(false);
 
   return (
-    <Sheet open={open} onClose={onClose} title="Settings" subtitle="AEROMUSTER · Clark International Airport">
+    <Sheet open={open} onClose={onClose} title="Settings"       subtitle="SafePass · Clark International Airport">
       <div className="space-y-2.5">
         <Toggle
           label="Emergency alerts"
@@ -188,7 +188,7 @@ export default function SettingsSheet({ open, onClose }: { open: boolean; onClos
       </div>
 
       <p className="mt-5 text-center text-[11px] leading-relaxed text-[#b98b8b]">
-        AEROMUSTER v1.0 · Passenger safety companion
+        SafePass v1.0 · Passenger safety companion
         <br />
         Demo build — hotlines are fictional and nothing here dials a real emergency service.
       </p>

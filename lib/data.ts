@@ -292,7 +292,7 @@ export const seededAdminLog: AdminLogEntry[] = [
 
 export type Role = "passenger" | "admin";
 
-export const demoPasscode = "AERO-DEMO";
+export const demoPasscode = "SAFE-DEMO";
 
 /* ------------------------------------------------------------------ */
 /* SOS assistance requests (research function 4)                       */
@@ -400,14 +400,14 @@ export type NavSpot = {
 
 /* Gate positions as percentages of the 1000 x 640 plan grid. */
 const gateLayout: Record<number, { floor: FloorId; point: MapPoint }> = {
-  1: { floor: "12", point: { x: 15, y: 46.3 } },
-  2: { floor: "12", point: { x: 24, y: 46.3 } },
-  3: { floor: "12", point: { x: 33, y: 46.3 } },
-  4: { floor: "12", point: { x: 42, y: 46.3 } },
-  5: { floor: "12", point: { x: 52, y: 49.2 } },
-  6: { floor: "12", point: { x: 60, y: 49.2 } },
-  7: { floor: "12", point: { x: 68, y: 49.2 } },
-  8: { floor: "12", point: { x: 75, y: 49.2 } },
+  1: { floor: "12", point: { x: 15, y: 45.9 } },
+  2: { floor: "12", point: { x: 24, y: 45.9 } },
+  3: { floor: "12", point: { x: 33, y: 45.9 } },
+  4: { floor: "12", point: { x: 42, y: 45.9 } },
+  5: { floor: "12", point: { x: 52, y: 49.1 } },
+  6: { floor: "12", point: { x: 60, y: 49.1 } },
+  7: { floor: "12", point: { x: 68, y: 49.1 } },
+  8: { floor: "12", point: { x: 75, y: 49.1 } },
   9: { floor: "3", point: { x: 76, y: 56.4 } },
   10: { floor: "3", point: { x: 76, y: 67.3 } },
   11: { floor: "3", point: { x: 76, y: 78.3 } },
@@ -602,8 +602,7 @@ export type MapFloor = {
   src: string;
   alt: string;
   detail: string;
-  width: number;
-  height: number;
+  aspect: string;
 };
 
 export const mapFloors: MapFloor[] = [
@@ -612,22 +611,20 @@ export const mapFloors: MapFloor[] = [
     label: "Level 1 & 2",
     short: "L1–2",
     src: "/img/crk-level12.svg",
-    alt: "AEROMUSTER schematic of Levels 1 and 2 showing the check-in hall, west concourse, baggage claim, clinic and Gates 1 to 8 with exits, stairs and assembly routes",
+    alt: "SafePass schematic of Levels 1 and 2 showing the check-in hall, west concourse, baggage claim, clinic and Gates 1 to 8 with exits, stairs and assembly routes",
     detail:
       "Arrivals, check-in and the domestic concourse. Primary exits open to the west and south curbside.",
-    width: 1000,
-    height: 640,
+    aspect: "1000 / 640",
   },
   {
     id: "3",
     label: "Level 3",
     short: "L3",
     src: "/img/crk-level3.svg",
-    alt: "AEROMUSTER schematic of Level 3 showing check-in, security, immigration, duty free and Gates 9 to 12 on the north pier with its stairwells",
+    alt: "SafePass schematic of Level 3 showing check-in, security, immigration, duty free and Gates 9 to 12 on the north pier with its stairwells",
     detail:
       "International departures, immigration and the north pier. Use the two stairwells on the pier.",
-    width: 1000,
-    height: 640,
+    aspect: "1000 / 640",
   },
 ];
 
@@ -668,8 +665,8 @@ export const mapPins: MapPin[] = [
     name: "Fire extinguisher · west concourse",
     floor: "12",
     point: { x: 11, y: 33.5 },
-    nearest: "West concourse stairwell, opposite baggage claim",
-    note: "Mounted beside the west concourse stairwell, opposite baggage claim.",
+    nearest: "West concourse stairwell, beside the info desk",
+    note: "Mounted beside the west concourse stairwell, next to the info desk.",
   },
   {
     id: "ext-12-clinic",
@@ -677,8 +674,8 @@ export const mapPins: MapPin[] = [
     name: "Fire extinguisher · clinic",
     floor: "12",
     point: { x: 43.5, y: 33 },
-    nearest: "First aid clinic, beside the Gate 3 corridor",
-    note: "On the wall outside the first aid clinic, beside the Gate 3 corridor.",
+    nearest: "First aid clinic, at the hall end of the west concourse",
+    note: "On the wall outside the first aid clinic, facing the main hall.",
   },
   {
     id: "ext-12-hall",
@@ -686,15 +683,15 @@ export const mapPins: MapPin[] = [
     name: "Fire extinguisher · check-in hall",
     floor: "12",
     point: { x: 64, y: 39.1 },
-    nearest: "End of the check-in counters, by the seating row",
-    note: "At the end of the check-in counters, next to the seating row.",
+    nearest: "Seating row, below the end of the check-in counters",
+    note: "On the wall beside the seating row, below the check-in counters.",
   },
   {
     id: "ext-12-pier",
     kind: "extinguisher",
     name: "Fire extinguisher · north pier",
     floor: "12",
-    point: { x: 86, y: 60.9 },
+    point: { x: 86, y: 52.2 },
     nearest: "Pier stairwell, 15 m from the Gate 8 hold room",
     note: "Beside the pier stairwell, 15 m from the Gate 8 hold room.",
   },
@@ -713,15 +710,15 @@ export const mapPins: MapPin[] = [
     name: "AED · check-in hall",
     floor: "12",
     point: { x: 67, y: 16 },
-    nearest: "Head of the check-in counters, under the flight boards",
-    note: "Wall-mounted at the head of the check-in counters, under the flight boards.",
+    nearest: "Head of the check-in counters, above the flight boards",
+    note: "Wall-mounted at the head of the check-in counters, above the flight boards.",
   },
   {
     id: "aed-12-info",
     kind: "aed",
     name: "AED · west concourse",
     floor: "12",
-    point: { x: 45, y: 40 },
+    point: { x: 47, y: 36.5 },
     nearest: "Hall end of the west concourse, opposite the clinic",
     note: "Wall cabinet at the hall end of the west concourse, opposite the clinic.",
   },
@@ -757,7 +754,7 @@ export const mapPins: MapPin[] = [
     kind: "extinguisher",
     name: "Fire extinguisher · security screening",
     floor: "3",
-    point: { x: 64, y: 29.7 },
+    point: { x: 70, y: 20.9 },
     nearest: "Security screening lanes, by the staff door",
     note: "Behind the security lanes, beside the staff door.",
   },
@@ -766,7 +763,7 @@ export const mapPins: MapPin[] = [
     kind: "extinguisher",
     name: "Fire extinguisher · pier stairwell",
     floor: "3",
-    point: { x: 86, y: 60.9 },
+    point: { x: 86, y: 52.2 },
     nearest: "North pier stairwell, between Gates 9 and 10",
     note: "At the north pier stairwell, between the Gate 9 and Gate 10 hold rooms.",
   },
@@ -802,7 +799,7 @@ export const mapPins: MapPin[] = [
     kind: "aed",
     name: "AED · north pier",
     floor: "3",
-    point: { x: 80, y: 47 },
+    point: { x: 79, y: 52 },
     nearest: "Opposite the Gate 9 lounge seating",
     note: "Wall cabinet opposite the Gate 9 lounge seating.",
   },
@@ -820,7 +817,7 @@ export const mapPins: MapPin[] = [
     kind: "exit",
     name: "North pier stairwell exit",
     floor: "3",
-    point: { x: 87, y: 93.8 },
+    point: { x: 80.6, y: 93.1 },
     nearest: "North pier end, beside the stairwell",
     note: "Stairwell down to the apron exit; do not use the lifts.",
   },
@@ -894,7 +891,7 @@ export const recoveryPlans: RecoveryPlan[] = [
           },
           {
             area: "Passenger information",
-            action: "Publish earthquake instructions on displays, announcements and AEROMUSTER.",
+            action: "Publish earthquake instructions on displays, announcements and SafePass.",
             responsible: "Airport Operations / IT",
           },
         ],

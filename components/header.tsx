@@ -13,7 +13,7 @@ type Props = {
 };
 
 export default function Header({
-  title = "AEROMUSTER",
+  title = "SafePass",
   subtitle,
   align = "start",
   right = "tools",
@@ -30,7 +30,7 @@ export default function Header({
           ) : (
             <Link
               href="/"
-              aria-label="AEROMUSTER home"
+              aria-label="SafePass home"
               className="grid h-10 w-10 shrink-0 place-items-center"
             >
               <img

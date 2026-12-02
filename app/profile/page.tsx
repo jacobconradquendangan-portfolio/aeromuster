@@ -238,7 +238,7 @@ export default function ProfilePage() {
         </p>
       </div>
 
-      <Sheet open={logoutOpen} onClose={() => setLogoutOpen(false)} title="Log out?" subtitle="AEROMUSTER">
+      <Sheet open={logoutOpen} onClose={() => setLogoutOpen(false)} title="Log out?" subtitle="SafePass">
         <p className="text-[13px] leading-relaxed text-[#e0b8b8]">
           Emergency maps and hotlines stay available without an account. You will need to sign in
           again with eGovPH to send SOS alerts.

@@ -203,7 +203,7 @@ const intents: Intent[] = [
     id: "greeting",
     patterns: [/^(?:hi|hello|hey|yo|good (?:morning|afternoon|evening)|kumusta|kamusta)\b/],
     reply:
-      "Hi Jane — I'm the AEROMUSTER assistant. I can walk you through an evacuation, point you to gates and facilities, find the right hotline or help after an incident. What do you need?",
+      "Hi Jane — I'm the SafePass assistant. I can walk you through an evacuation, point you to gates and facilities, find the right hotline or help after an incident. What do you need?",
     suggestions: ["Nearest exit", "Medical help", "Where is Gate 7?", "Hotlines"],
   },
   {
@@ -253,13 +253,13 @@ function initialMessage(): Message {
   return {
     id: 0,
     from: "bot",
-    text: "Hi Jane, I'm the AEROMUSTER assistant. Ask me about exits, gates, hotlines or what to do during an emergency.",
+    text: "Hi Jane, I'm the SafePass assistant. Ask me about exits, gates, hotlines or what to do during an emergency.",
   };
 }
 
 const ackPattern = /^(?:yes|yeah|yep|ok(?:ay)?|sure|more|go on|and|then|next)[\s!?.,]*$/;
 
-export default function ChatBar({ placeholder = "Ask AEROMUSTER" }: { placeholder?: string }) {
+export default function ChatBar({ placeholder = "Ask SafePass" }: { placeholder?: string }) {
   const [open, setOpen] = useState(false);
 
   return (
@@ -276,7 +276,7 @@ export default function ChatBar({ placeholder = "Ask AEROMUSTER" }: { placeholde
         <button
           type="button"
           onClick={() => setOpen(true)}
-          aria-label="Open AEROMUSTER assistant"
+          aria-label="Open SafePass assistant"
           className="grid h-12 w-12 shrink-0 place-items-center rounded-full border border-[#ffb3b3]/35 bg-[linear-gradient(180deg,#4a0a13,#2a0509)] text-[#ffdada] active:scale-95"
         >
           <RobotIcon className="h-6 w-6" />
@@ -373,7 +373,7 @@ function ChatSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   );
 
   return (
-    <Sheet open={open} onClose={onClose} title="AEROMUSTER Assistant" subtitle="Offline safety guide · not a live operator">
+    <Sheet open={open} onClose={onClose} title="SafePass Assistant" subtitle="Offline safety guide · not a live operator">
       <div className="flex h-[58dvh] flex-col">
         <div className="mb-2 flex justify-end">
           <button
@@ -488,7 +488,7 @@ function ChatSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
             value={value}
             onChange={(event) => setValue(event.target.value)}
             placeholder="Type your question…"
-            aria-label="Message AEROMUSTER"
+            aria-label="Message SafePass"
             maxLength={280}
             className="h-11 min-w-0 flex-1 rounded-full border border-white/15 bg-[#160307] px-4 text-sm text-[#ffe6e6] placeholder:text-[#a97c7c] focus:border-[#ff6b6b]/60 focus:outline-none"
           />

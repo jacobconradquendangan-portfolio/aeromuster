@@ -51,9 +51,8 @@ export default function TerminalPlan({
       <img
         src={floor.src}
         alt={floor.alt}
-        width={floor.width}
-        height={floor.height}
         draggable={false}
+        style={{ aspectRatio: floor.aspect }}
         className="block h-auto w-full"
       />
 
@@ -68,7 +67,7 @@ export default function TerminalPlan({
             onClick={() => onPinSelect(pin)}
             aria-label={pin.note ? `${pin.name}. ${pin.note}` : pin.name}
             aria-pressed={isSelected}
-            className={`absolute -translate-x-1/2 -translate-y-1/2 p-2.5 active:scale-95 ${
+            className={`absolute -translate-x-1/2 -translate-y-1/2 p-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#28060b] active:scale-95 ${
               isSelected ? "z-10" : "z-0"
             }`}
             style={{ left: `${pin.point.x}%`, top: `${pin.point.y}%` }}
