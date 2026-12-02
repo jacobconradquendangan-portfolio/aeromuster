@@ -132,9 +132,10 @@ Settings includes demonstration controls for:
 - Larger text
 - Light/dark theme
 - Passenger or alert-administrator view
+- Incoming mock SOS request list when viewing Settings as the alert administrator
 - Resetting prototype data
 
-The alert preference does not subscribe the device to a live notification service. The app also explains the prototype boundaries and data handling. Interactive app state exists only in the current app runtime; it is not uploaded to an airport service and does not persist across a page reload.
+The alert preference does not subscribe the device to a live notification service. When the alert-administrator view is active, Settings shows mock SOS calls and assistance requests submitted from the passenger flow, including their simulated status. This list is shared only within the current app session; it does not sync across devices, place calls, or send messages. SOS requests do not persist across a page reload.
 
 ### Alert administrator console
 
