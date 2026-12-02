@@ -78,6 +78,13 @@ const commandGroups: ChatCommandGroup[] = [
       { command: "/sos", usage: "/sos", description: "How the SOS request works", prompt: "sos" },
       { command: "/fire", usage: "/fire", description: "Fire and smoke guidance", prompt: "fire" },
       {
+        command: "/extinguisher",
+        aliases: ["/fire-extinguisher"],
+        usage: "/extinguisher",
+        description: "Find marked fire extinguisher locations",
+        prompt: "fire extinguisher",
+      },
+      {
         command: "/earthquake",
         usage: "/earthquake",
         description: "Earthquake safety steps",
@@ -313,7 +320,7 @@ function gateOverview(inTagalog = false): ChatSection[] {
 
 const allServices = [...emergencyServices, ...governmentServices];
 const tagalogMarkers =
-  /\b(?:ano|paano|saan|nasaan|nasa|sunog|usok|lindol|lumikas|paglikas|tulong|bagahe|pulis|palapag|banyo|salamat|kumusta)\b/i;
+  /\b(?:ano|paano|saan|nasaan|nasa|sunog|usok|lindol|lumikas|paglikas|tulong|bagahe|pulis|palapag|banyo|pamatay|(?:es|ex)tintor|salamat|kumusta)\b/i;
 const spellingFixes: [RegExp, string][] = [
   [/\bnearst\b/g, "nearest"],
   [/\bmedcal\b|\bmedicle\b/g, "medical"],
@@ -325,6 +332,7 @@ const spellingFixes: [RegExp, string][] = [
 ];
 const tagalogPhrases: [RegExp, string][] = [
   [/\b(?:nasaan|saan)\s+(?:ang\s+)?(?:pinakamalapit na\s+)?(?:labasan|exit)\b/g, "nearest exit"],
+  [/\bpamatay[- ]sunog\b|\b(?:es|ex)tintor(?:es)?\b/g, "fire extinguisher"],
   [/\b(?:sunog|nasusunog)\b/g, "fire"],
   [/\busok\b/g, "smoke"],
   [/\b(?:lindol|lumilindol|yanig)\b/g, "earthquake"],
@@ -497,6 +505,38 @@ function exitAnswer(floorId: FloorId, inTagalog: boolean): Omit<Intent, "id" | "
       evacuationLink,
     ],
     suggestions: ["Evacuation steps", "Hotlines"],
+  };
+}
+
+function fireExtinguisherAnswer(
+  floorId: FloorId | null,
+  inTagalog: boolean,
+): Omit<Intent, "id" | "patterns"> {
+  const floors = floorId ? mapFloors.filter((floor) => floor.id === floorId) : mapFloors;
+
+  return {
+    reply: inTagalog
+      ? "Ang pamatay-sunog (fire extinguisher) ay nakamarka sa demo map sa mga sumusunod na lugar. Simulated ang mga posisyon; kumpirmahin sa airport staff."
+      : "Here are the fire extinguisher (pamatay-sunog) locations marked on the prototype map. Positions are simulated; confirm with airport staff.",
+    sections: floors.map((floor) => {
+      const extinguishers = mapPins.filter(
+        (pin) => pin.kind === "extinguisher" && pin.floor === floor.id,
+      );
+      return {
+        label: floor.label,
+        text: extinguishers
+          .map(
+            (pin) =>
+              `${pin.name.replace(/^Fire extinguisher · /, "")}: ${pin.nearest ?? pin.note ?? "See the map marker"}`,
+          )
+          .join("; "),
+      };
+    }),
+    links: floors.map((floor) => ({
+      href: `/map?floor=${floor.id}`,
+      label: `Open ${floor.short} map`,
+    })),
+    suggestions: ["Nearest exit", "Evacuation steps", "Hotlines"],
   };
 }
 
@@ -960,6 +1000,11 @@ function ChatSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
       pendingExitLanguage.current = inTagalog ? "tl" : "en";
       lastIntent.current = null;
       return exitLevelPrompt(inTagalog);
+    }
+
+    if (/\b(?:fire\s+)?extinguishers?\b|\bpamatay[- ]sunog\b|\b(?:es|ex)tintor(?:es)?\b/.test(input)) {
+      lastIntent.current = null;
+      return fireExtinguisherAnswer(floorFromInput(input), inTagalog);
     }
 
     if (ackPattern.test(input) && lastIntent.current?.followUp) {
