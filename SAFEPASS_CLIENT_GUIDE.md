@@ -134,6 +134,8 @@ Settings includes demonstration controls for:
 - Passenger or alert-administrator view
 - Resetting prototype data
 
+The Settings sheet also displays the current SafePass version and a **Data privacy** notice. Profile details and photos stay in IndexedDB on this device. Alerts, notices, and administrator activity are stored in this browser's local storage. SOS requests are session-only. SafePass does not read device location or upload personal data. Resetting demo data restores the sample profile and demo content.
+
 The alert preference does not subscribe the device to a live notification service. Settings controls which role is active in that tab. Incoming SOS calls and assistance requests appear on the Alert Center dashboard when the administrator role is active. Open tabs of SafePass in the same browser sync these requests while at least one tab remains open. They do not sync across devices, place calls, or send messages, and they do not persist after all tabs are closed or the app is reset.
 
 ### Alert administrator console

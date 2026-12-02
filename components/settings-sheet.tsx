@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { version as appVersion } from "../package.json";
 import Sheet from "@/components/sheet";
 import { useApp } from "@/lib/app-context";
 import {
@@ -180,12 +181,13 @@ export default function SettingsSheet({ open, onClose }: { open: boolean; onClos
       <div className="mt-2.5 rounded-2xl border border-[var(--sp-line)] bg-[var(--sp-tint)] p-4">
         <div className="flex items-center gap-2 text-[var(--sp-ink)]">
           <ShieldCheckIcon className="h-4 w-4" />
-          <span className="text-sm font-semibold">Your data</span>
+          <span className="text-sm font-semibold">Data privacy</span>
         </div>
         <p className="mt-1.5 text-xs leading-relaxed text-[var(--sp-muted)]">
-          Profile details and photos are saved in this browser on this device and persist after a
-          refresh. SOS requests are simulated and session-only; location is never read from the
-          device. Nothing is uploaded; reset demo data to restore the sample profile.
+          Profile details and photos stay in IndexedDB on this device. Alerts, notices, and
+          administrator activity are stored in this browser&apos;s local storage. SOS requests are
+          session-only. SafePass does not read device location or upload personal data. Reset demo
+          data restores the sample profile and demo content.
         </p>
         {resetError && (
           <p role="alert" className="mt-2 text-xs text-[var(--sp-brand-ink)]">
@@ -217,7 +219,7 @@ export default function SettingsSheet({ open, onClose }: { open: boolean; onClos
       </div>
 
       <p className="mt-5 text-center text-[11px] leading-relaxed text-[var(--sp-subtle)]">
-        SafePass v1.0 · Passenger safety companion
+        SafePass v{appVersion} · Passenger safety companion
         <br />
         Demo build — hotlines are fictional and nothing here dials a real emergency service.
       </p>

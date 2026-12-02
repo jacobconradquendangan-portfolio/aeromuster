@@ -7,7 +7,6 @@ import Header from "@/components/header";
 import {
   AlertTriangle,
   CheckIcon,
-  ChevronRight,
   EvacuationGlyph,
   MapPinIcon,
   RouteIcon,
@@ -181,7 +180,6 @@ export default function AlertDetailPage() {
               Recovery plan
             </span>
             <span className="block text-[10.5px] text-[var(--sp-muted)]">After the incident</span>
-            <ChevronRight className="mt-1 h-3 w-3 text-[var(--sp-ink)]" />
           </Link>
         </div>
 
