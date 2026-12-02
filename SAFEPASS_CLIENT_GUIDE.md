@@ -132,16 +132,17 @@ Settings includes demonstration controls for:
 - Larger text
 - Light/dark theme
 - Passenger or alert-administrator view
-- Incoming mock SOS request list when viewing Settings as the alert administrator
 - Resetting prototype data
 
-The alert preference does not subscribe the device to a live notification service. When the alert-administrator view is active, Settings shows mock SOS calls and assistance requests submitted from the passenger flow, including their simulated status. Open tabs of SafePass in the same browser sync these requests while at least one tab remains open. They do not sync across devices, place calls, or send messages, and they do not persist after all tabs are closed or the app is reset.
+The alert preference does not subscribe the device to a live notification service. Settings controls which role is active in that tab. Incoming SOS calls and assistance requests appear on the Alert Center dashboard when the administrator role is active. Open tabs of SafePass in the same browser sync these requests while at least one tab remains open. They do not sync across devices, place calls, or send messages, and they do not persist after all tabs are closed or the app is reset.
 
 ### Alert administrator console
 
 The console is available at **Alert administrator** from the Profile or Settings area. The demo passcode shown in the interface is **SAFE-DEMO**. This is a demonstration gate only; it is not authentication or a security control.
 
 The console lets a presenter compose an alert by selecting an alert type and severity, entering the affected area, headline, instructions, and issuing authority, and choosing whether it is a test. It validates that the headline and instructions have minimum lengths. The presenter can send as a test or publish within the prototype.
+
+The dashboard also shows incoming mock SOS calls and assistance requests with their reference, location, routing, and simulated status. Open tabs in the same browser receive new requests and status changes. These requests are not real dispatches and do not persist after all tabs close or the app is reset.
 
 Publishing updates the alert list, notices, and activity log in the current app session. Delivery counts and acknowledgement figures are simulated. **Nothing is sent to passengers or airport systems.**
 

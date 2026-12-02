@@ -6,10 +6,10 @@ import Header from "@/components/header";
 import AlertConsole from "@/components/alert-console";
 import { AlertTriangle, ClipboardIcon, ShieldCheckIcon } from "@/components/icons";
 import { useApp } from "@/lib/app-context";
-import { demoPasscode } from "@/lib/data";
+import { demoPasscode, sosStatusLabels } from "@/lib/data";
 
 export default function AdminAlertsPage() {
-  const { role, setRole } = useApp();
+  const { role, setRole, sosRequests, sosCrossTabSyncAvailable } = useApp();
   const [code, setCode] = useState("");
   const [error, setError] = useState<string | null>(null);
 
@@ -105,6 +105,66 @@ export default function AdminAlertsPage() {
             Exit role
           </button>
         </div>
+
+        <section
+          aria-labelledby="admin-sos-requests-title"
+          className="rounded-2xl border border-[var(--sp-warning-line)]/35 bg-[var(--sp-warning-fill)]/10 p-3.5"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <h2
+              id="admin-sos-requests-title"
+              className="font-display text-sm font-semibold uppercase tracking-[0.08em] text-[var(--sp-ink)]"
+            >
+              Incoming SOS requests
+            </h2>
+            <span className="rounded-full bg-[var(--sp-warning-fill)]/20 px-2 py-0.5 text-[10px] font-semibold text-[var(--sp-warning-ink)]">
+              {sosRequests.length}
+            </span>
+          </div>
+          {sosRequests.length === 0 ? (
+            <p className="mt-2 text-[11px] leading-relaxed text-[var(--sp-muted)]">
+              Passenger mock calls and assistance requests will appear here.
+            </p>
+          ) : (
+            <div className="no-scrollbar mt-2 max-h-64 space-y-2 overflow-y-auto" aria-live="polite">
+              {sosRequests.map((request) => (
+                <article
+                  key={request.id}
+                  className="rounded-xl border border-[var(--sp-line)] bg-[var(--sp-surface)] p-3"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <p className="text-[12px] font-semibold text-[var(--sp-ink)]">
+                      {request.categoryLabel}
+                    </p>
+                    <span className="shrink-0 rounded-full border border-[var(--sp-line-strong)] px-2 py-0.5 text-[9px] uppercase tracking-[0.06em] text-[var(--sp-body)]">
+                      {sosStatusLabels[request.status]}
+                    </span>
+                  </div>
+                  <p className="mt-1 text-[10px] text-[var(--sp-muted)]">
+                    Ref {request.ref} · {request.createdAt}
+                  </p>
+                  <p className="mt-1 text-[11px] text-[var(--sp-body)]">
+                    {request.channel === "call" ? "Mock call" : "Written request"} · {request.location}
+                  </p>
+                  <p className="mt-1 text-[10.5px] leading-relaxed text-[var(--sp-muted)]">
+                    {request.description || "No written description."}
+                  </p>
+                  <p className="mt-1 text-[10px] text-[var(--sp-subtle)]">
+                    Routes to {request.routedTo}
+                    {request.notifyContact ? " · Contact notification selected" : ""}
+                  </p>
+                </article>
+              ))}
+            </div>
+          )}
+          <p className="mt-2 text-[9.5px] leading-relaxed text-[var(--sp-subtle)]">
+            Demo only:{" "}
+            {sosCrossTabSyncAvailable
+              ? "new requests sync between open tabs in this browser."
+              : "requests sync only in this tab because cross-tab messaging is unavailable."}{" "}
+            No call or message is sent.
+          </p>
+        </section>
 
         <AlertConsole />
 
