@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="420" viewBox="0 0 1440 420" fill="none" role="img" aria-labelledby="title description">
+  <title id="title">SafePass passenger safety companion</title>
+  <desc id="description">A vector illustration of SafePass with an airport terminal, emergency marker, and wayfinding route.</desc>
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1440" y2="420" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#172638"/>
+      <stop offset="0.58" stop-color="#3B2737"/>
+      <stop offset="1" stop-color="#772E39"/>
+    </linearGradient>
+    <linearGradient id="glass" x1="913" y1="168" x2="1340" y2="371" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#E9C9B8" stop-opacity=".24"/>
+      <stop offset="1" stop-color="#E9C9B8" stop-opacity=".06"/>
+    </linearGradient>
+    <linearGradient id="route" x1="809" y1="320" x2="1237" y2="149" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F6C989"/>
+      <stop offset="1" stop-color="#FF7768"/>
+    </linearGradient>
+    <filter id="shadow" x="1049" y="46" width="184" height="184" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse">
+      <feGaussianBlur stdDeviation="17"/>
+    </filter>
+  </defs>
+  <path fill="url(#background)" d="M0 0h1440v420H0z"/>
+  <circle cx="1303" cy="73" r="151" fill="#F6C989" fill-opacity=".08"/>
+  <circle cx="1073" cy="362" r="230" fill="#FF7768" fill-opacity=".07"/>
+  <path d="M0 344c211-42 380-47 580-13 147 25 245 59 399 48 192-14 297-105 461-104v145H0V344Z" fill="#111E2B" fill-opacity=".32"/>
+
+  <g opacity=".8">
+    <path d="M874 254h457v117H874z" fill="url(#glass)" stroke="#F8E7D7" stroke-opacity=".3" stroke-width="2"/>
+    <path d="M914 254v117m61-117v117m61-117v117m61-117v117m61-117v117m61-117v117m61-117v117" stroke="#F8E7D7" stroke-opacity=".28" stroke-width="2"/>
+    <path d="M854 254h496l-31-39H885l-31 39Z" fill="#F1D9C6" fill-opacity=".18" stroke="#F8E7D7" stroke-opacity=".3" stroke-width="2"/>
+    <path d="M882 371h442" stroke="#F8E7D7" stroke-opacity=".48" stroke-width="3"/>
+    <path d="M901 387h398" stroke="#F8E7D7" stroke-opacity=".19" stroke-width="2"/>
+  </g>
+
+  <path d="M817 311c89-12 128-89 208-101 70-10 112 26 172 6 36-12 56-40 68-70" stroke="#091522" stroke-opacity=".4" stroke-width="16" stroke-linecap="round"/>
+  <path d="M817 311c89-12 128-89 208-101 70-10 112 26 172 6 36-12 56-40 68-70" stroke="url(#route)" stroke-width="7" stroke-linecap="round" stroke-dasharray="1 1"/>
+  <circle cx="817" cy="311" r="10" fill="#F6C989" stroke="#172638" stroke-width="5"/>
+  <circle cx="1025" cy="210" r="10" fill="#F6C989" stroke="#172638" stroke-width="5"/>
+  <circle cx="1197" cy="216" r="10" fill="#FF7768" stroke="#172638" stroke-width="5"/>
+
+  <circle cx="1159" cy="138" r="58" fill="#FF7768" fill-opacity=".32" filter="url(#shadow)"/>
+  <circle cx="1159" cy="138" r="43" fill="#F7F1EC" stroke="#F6C989" stroke-width="3"/>
+  <path d="M1159 111c-12 0-22 9-22 21 0 17 22 37 22 37s22-20 22-37c0-12-10-21-22-21Z" stroke="#8E2936" stroke-width="5" stroke-linejoin="round"/>
+  <circle cx="1159" cy="132" r="6" fill="#8E2936"/>
+
+  <g transform="translate(82 82)">
+    <rect width="52" height="52" rx="15" fill="#F6C989" fill-opacity=".15" stroke="#F6C989" stroke-opacity=".5" stroke-width="2"/>
+    <path d="M26 10 39 15v10c0 9-5.7 14.8-13 18-7.3-3.2-13-9-13-18V15l13-5Z" stroke="#F6C989" stroke-width="2.6" stroke-linejoin="round"/>
+    <path d="M26 18v13m-6.5-6.5h13" stroke="#F6C989" stroke-width="2.6" stroke-linecap="round"/>
+  </g>
+
+  <text x="82" y="206" fill="#FFF9F2" font-family="Inter, Arial, sans-serif" font-size="76" font-weight="700" letter-spacing="-3">SafePass</text>
+  <text x="86" y="252" fill="#F3DACA" font-family="Inter, Arial, sans-serif" font-size="25" font-weight="400">Passenger safety companion</text>
+  <text x="86" y="291" fill="#F6C989" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="600" letter-spacing="2.5">CLARK INTERNATIONAL AIRPORT</text>
+  <path d="M86 328h284" stroke="#F6C989" stroke-opacity=".68" stroke-width="2"/>
+  <text x="86" y="358" fill="#E8D8CF" font-family="Inter, Arial, sans-serif" font-size="15" letter-spacing=".6">Mobile-first prototype · Version 1.0.0</text>
+</svg>
