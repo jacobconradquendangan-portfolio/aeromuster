@@ -25,6 +25,12 @@ import {
   type SosRequest,
   type SosStatus,
 } from "@/lib/data";
+import {
+  defaultPassengerProfile,
+  loadPassengerProfile,
+  savePassengerProfile,
+  type PassengerProfile,
+} from "@/lib/profile-storage";
 
 type Settings = { alerts: boolean; largeText: boolean };
 
@@ -64,6 +70,10 @@ type AppState = {
   acknowledgeAlert: (id: string) => void;
   role: Role;
   setRole: (role: Role) => void;
+  profile: PassengerProfile;
+  profileReady: boolean;
+  profileStorageError: string | null;
+  updateProfile: (profile: PassengerProfile) => Promise<void>;
   sosRequests: SosRequest[];
   createSosRequest: (input: NewSosInput) => SosRequest;
   cancelSosRequest: (id: string) => void;
@@ -71,7 +81,7 @@ type AppState = {
   sosCategoryId?: string;
   openSos: (categoryId?: string) => void;
   closeSos: () => void;
-  resetDemoData: () => void;
+  resetDemoData: () => Promise<void>;
 };
 
 const AppContext = createContext<AppState | null>(null);
@@ -100,6 +110,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [alerts, setAlerts] = useState<AirportAlert[]>(seededAlerts);
   const [adminLog, setAdminLog] = useState<AdminLogEntry[]>(seededAdminLog);
   const [role, setRole] = useState<Role>("passenger");
+  const [profile, setProfile] = useState<PassengerProfile>(defaultPassengerProfile);
+  const [profileReady, setProfileReady] = useState(false);
+  const [profileStorageError, setProfileStorageError] = useState<string | null>(null);
   const [sosRequests, setSosRequests] = useState<SosRequest[]>([]);
   const [sosState, setSosState] = useState<SosState>({ open: false });
   const timers = useRef<number[]>([]);
@@ -112,6 +125,28 @@ export function AppProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     document.documentElement.classList.toggle("theme-dark", theme === "dark");
   }, [theme]);
+
+  useEffect(() => {
+    let active = true;
+
+    loadPassengerProfile()
+      .then((savedProfile) => {
+        if (active) setProfile(savedProfile);
+      })
+      .catch((error: unknown) => {
+        console.error("Could not load saved profile.", error);
+        if (active) {
+          setProfileStorageError("Could not load the saved profile. You can try editing and saving it again.");
+        }
+      })
+      .finally(() => {
+        if (active) setProfileReady(true);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(
     () => () => {
@@ -130,6 +165,17 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const toggleTheme = useCallback(() => {
     setTheme((current) => (current === "light" ? "dark" : "light"));
+  }, []);
+
+  const updateProfile = useCallback(async (nextProfile: PassengerProfile) => {
+    try {
+      await savePassengerProfile(nextProfile);
+    } catch (error) {
+      setProfileStorageError("Could not save your profile. Check browser storage and try again.");
+      throw error;
+    }
+    setProfile(nextProfile);
+    setProfileStorageError(null);
   }, []);
 
   const acknowledgeAlert = useCallback((id: string) => {
@@ -236,7 +282,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setSosState((current) => ({ ...current, open: false }));
   }, []);
 
-  const resetDemoData = useCallback(() => {
+  const resetDemoData = useCallback(async () => {
     timers.current.forEach((timer) => window.clearTimeout(timer));
     timers.current = [];
     setNotices(initialNotices);
@@ -247,6 +293,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setRole("passenger");
     setSosRequests([]);
     setSosState({ open: false });
+    try {
+      await savePassengerProfile(defaultPassengerProfile);
+      setProfile(defaultPassengerProfile);
+      setProfileStorageError(null);
+    } catch (error) {
+      setProfileStorageError("Could not reset the saved profile. Please try again.");
+      throw error;
+    }
   }, []);
 
   const unread = notices.filter((notice) => !notice.read).length;
@@ -266,6 +320,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
       acknowledgeAlert,
       role,
       setRole,
+      profile,
+      profileReady,
+      profileStorageError,
+      updateProfile,
       sosRequests,
       createSosRequest,
       cancelSosRequest,
@@ -288,6 +346,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
       publishAlert,
       acknowledgeAlert,
       role,
+      profile,
+      profileReady,
+      profileStorageError,
+      updateProfile,
       sosRequests,
       createSosRequest,
       cancelSosRequest,

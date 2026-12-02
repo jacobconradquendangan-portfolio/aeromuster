@@ -14,10 +14,12 @@ import {
   ClipboardIcon,
   LogoutIcon,
   PhoneIcon,
+  ProfileIcon,
   ShieldCheckIcon,
 } from "@/components/icons";
 import { useApp } from "@/lib/app-context";
 import { sosStatusLabels, type SosStatus } from "@/lib/data";
+import type { PassengerProfile } from "@/lib/profile-storage";
 
 const statusTone: Record<SosStatus, string> = {
   received: "border-[var(--sp-warning-line)]/40 bg-[var(--sp-orange-fill)]/10 text-[var(--sp-warning-ink)]",
@@ -26,23 +28,42 @@ const statusTone: Record<SosStatus, string> = {
   cancelled: "border-[var(--sp-line-strong)] bg-[var(--sp-tint)] text-[var(--sp-subtle)]",
 };
 
-const personal = [
-  { label: "Address", value: "Block 1, Lot 2, JD Street, Pasay City, Philippines" },
-  { label: "Email", value: "janedoe2000@gmail.com" },
-  { label: "Contact Number", value: "0999 121 2233" },
-];
+type ProfileFieldKey = Exclude<keyof PassengerProfile, "image">;
+type ProfileField = {
+  key: ProfileFieldKey;
+  label: string;
+  type: "text" | "email" | "tel" | "number";
+  autoComplete?: string;
+};
 
-const contact = [
-  { label: "Contact Person", value: "John Doe" },
-  { label: "Relationship", value: "Brother" },
-  { label: "Contact Number", value: "0999 121 2233" },
+const profileFields: ProfileField[] = [
+  { key: "name", label: "Full name", type: "text", autoComplete: "name" },
+  { key: "age", label: "Age", type: "number" },
+  { key: "address", label: "Address", type: "text", autoComplete: "street-address" },
+  { key: "email", label: "Email", type: "email", autoComplete: "email" },
+  { key: "phone", label: "Contact number", type: "tel", autoComplete: "tel" },
+  { key: "emergencyContactName", label: "Emergency contact person", type: "text" },
+  { key: "emergencyContactRelationship", label: "Relationship", type: "text" },
+  { key: "emergencyContactPhone", label: "Emergency contact number", type: "tel" },
 ];
 
 export default function ProfilePage() {
   const router = useRouter();
-  const { sosRequests, cancelSosRequest } = useApp();
+  const {
+    profile,
+    profileReady,
+    profileStorageError,
+    updateProfile,
+    sosRequests,
+    cancelSosRequest,
+  } = useApp();
   const [logoutOpen, setLogoutOpen] = useState(false);
   const [signedOut, setSignedOut] = useState(false);
+  const [editOpen, setEditOpen] = useState(false);
+  const [draftProfile, setDraftProfile] = useState(profile);
+  const [editError, setEditError] = useState<string | null>(null);
+  const [savingProfile, setSavingProfile] = useState(false);
+  const [readingImage, setReadingImage] = useState(false);
 
   return (
     <main className="page-rise">
@@ -52,11 +73,21 @@ export default function ProfilePage() {
         <div className="card relative overflow-hidden rounded-2xl p-4">
           <div className="flex items-center gap-4">
             <div className="relative shrink-0">
-              <img
-                src="/img/avatar.jpg"
-                alt="Jane Doe"
-                className="h-[92px] w-[92px] rounded-full border-2 border-[var(--sp-brand-line)]/40 object-cover shadow-[0_0_22px_rgba(255,60,60,.25)]"
-              />
+              {profile.image ? (
+                <img
+                  src={profile.image}
+                  alt={profile.name}
+                  className="h-[92px] w-[92px] rounded-full border-2 border-[var(--sp-brand-line)]/40 object-cover shadow-[0_0_22px_rgba(255,60,60,.25)]"
+                />
+              ) : (
+                <div
+                  role="img"
+                  aria-label={`${profile.name} profile image placeholder`}
+                  className="grid h-[92px] w-[92px] place-items-center rounded-full border-2 border-[var(--sp-brand-line)]/40 bg-[var(--sp-tint)] text-[var(--sp-muted)] shadow-[0_0_22px_rgba(255,60,60,.25)]"
+                >
+                  <ProfileIcon className="h-14 w-14" />
+                </div>
+              )}
               <span className="ribbon absolute -bottom-1 right-0 grid h-8 w-8 place-items-center rounded-full border-2 border-[var(--sp-line)] text-[var(--sp-on-brand)]">
                 <CameraIcon className="h-4 w-4" />
               </span>
@@ -64,7 +95,7 @@ export default function ProfilePage() {
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-1.5">
                 <h1 className="truncate font-display text-[26px] font-semibold uppercase leading-none tracking-[0.02em] text-[var(--sp-ink)]">
-                  Jane Doe, 24
+                  {profile.name}{profile.age ? `, ${profile.age}` : ""}
                 </h1>
                 <span
                   aria-label="Verified passenger"
@@ -90,7 +121,25 @@ export default function ProfilePage() {
               Profile
             </span>
           </div>
+          <button
+            type="button"
+            onClick={() => {
+              setDraftProfile(profile);
+              setEditError(null);
+              setEditOpen(true);
+            }}
+            disabled={!profileReady}
+            className="mt-3 w-full rounded-xl border border-[var(--sp-brand-line)]/40 py-2.5 text-[11px] font-semibold uppercase tracking-[0.1em] text-[var(--sp-brand-ink)] active:scale-[.99]"
+          >
+            {profileReady ? "Edit profile" : "Loading saved profile..."}
+          </button>
         </div>
+
+        {profileStorageError && (
+          <p role="alert" className="rounded-xl border border-[var(--sp-brand-line-strong)]/40 bg-[var(--sp-brand-fill)]/10 p-3 text-[11.5px] text-[var(--sp-body)]">
+            {profileStorageError}
+          </p>
+        )}
 
         <div className="ribbon rounded-full py-1.5 text-center">
           <h2 className="font-display text-[16px] font-semibold uppercase tracking-[0.1em] text-[var(--sp-on-brand)]">
@@ -98,10 +147,10 @@ export default function ProfilePage() {
           </h2>
         </div>
         <div className="card space-y-2 rounded-2xl p-4">
-          {personal.map((row) => (
-            <div key={row.label} className="flex gap-2 text-[12.5px] leading-relaxed">
-              <span className="shrink-0 font-semibold text-[var(--sp-ink)]">{row.label}:</span>
-              <span className="min-w-0 text-[var(--sp-body)]">{row.value}</span>
+          {profileFields.slice(2, 5).map((field) => (
+            <div key={field.key} className="flex gap-2 text-[12.5px] leading-relaxed">
+              <span className="shrink-0 font-semibold text-[var(--sp-ink)]">{field.label}:</span>
+              <span className="min-w-0 text-[var(--sp-body)]">{profile[field.key]}</span>
             </div>
           ))}
         </div>
@@ -112,13 +161,13 @@ export default function ProfilePage() {
           </h2>
         </div>
         <div className="card space-y-2 rounded-2xl p-4">
-          {contact.map((row) => (
-            <div key={row.label} className="flex gap-2 text-[12.5px] leading-relaxed">
-              <span className="shrink-0 font-semibold text-[var(--sp-ink)]">{row.label}:</span>
-              <span className="min-w-0 flex-1 text-[var(--sp-body)]">{row.value}</span>
-              {row.label === "Contact Number" && (
+          {profileFields.slice(5).map((field) => (
+            <div key={field.key} className="flex gap-2 text-[12.5px] leading-relaxed">
+              <span className="shrink-0 font-semibold text-[var(--sp-ink)]">{field.label}:</span>
+              <span className="min-w-0 flex-1 text-[var(--sp-body)]">{profile[field.key]}</span>
+              {field.key === "emergencyContactPhone" && (
                 <a
-                  href="tel:09991212233"
+                  href={`tel:${profile.emergencyContactPhone.replace(/\D/g, "")}`}
                   aria-label="Call emergency contact"
                   className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[var(--sp-surface)] text-[var(--sp-brand-ink)]"
                 >
@@ -234,10 +283,146 @@ export default function ProfilePage() {
         </div>
 
         <p className="px-1 text-[10.5px] leading-relaxed text-[var(--sp-subtle)]">
-          Your emergency profile is shared with CRK security only when you send an SOS request. Data
-          stays in this browser session under RA 10173 — reset it from Settings.
+          Profile details and photos are saved in this browser on this device and persist after
+          refresh. SOS requests are simulated and location is never read from the device. Nothing is
+          uploaded; reset demo data from Settings to restore the sample profile.
         </p>
       </div>
+
+      <Sheet open={editOpen} onClose={() => setEditOpen(false)} title="Edit profile" subtitle="Personal and emergency contact details">
+        <form
+          onSubmit={async (event) => {
+            event.preventDefault();
+            const name = draftProfile.name.trim();
+            if (!name) {
+              setEditError("Enter a name to save your profile.");
+              return;
+            }
+            const nextProfile = { ...draftProfile, name };
+            setSavingProfile(true);
+            setEditError(null);
+            try {
+              await updateProfile(nextProfile);
+              setEditOpen(false);
+            } catch (error) {
+              console.error("Could not save the edited profile.", error);
+              setEditError("Could not save your profile. Check browser storage and try again.");
+            } finally {
+              setSavingProfile(false);
+            }
+          }}
+          className="space-y-4 pb-2"
+        >
+          <div className="flex flex-col items-center gap-3">
+            {draftProfile.image ? (
+              <img
+                src={draftProfile.image}
+                alt={`${draftProfile.name.trim() || "Profile"} photo preview`}
+                className="h-24 w-24 rounded-full border-2 border-[var(--sp-brand-line)]/40 object-cover"
+              />
+            ) : (
+              <div
+                role="img"
+                aria-label={`${draftProfile.name.trim() || "Profile"} photo placeholder`}
+                className="grid h-24 w-24 place-items-center rounded-full border-2 border-[var(--sp-brand-line)]/40 bg-[var(--sp-tint)] text-[var(--sp-muted)]"
+              >
+                <ProfileIcon className="h-14 w-14" />
+              </div>
+            )}
+            <label className="cursor-pointer rounded-full border border-[var(--sp-line-strong)] px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--sp-body)]">
+              Choose photo
+              <input
+                type="file"
+                accept="image/*"
+                className="sr-only"
+                onChange={(event) => {
+                  const file = event.currentTarget.files?.[0];
+                  event.currentTarget.value = "";
+                  if (!file) return;
+                  if (!file.type.startsWith("image/")) {
+                    setEditError("Choose an image file.");
+                    return;
+                  }
+                  if (file.size > 5 * 1024 * 1024) {
+                    setEditError("Choose an image smaller than 5 MB.");
+                    return;
+                  }
+                  setReadingImage(true);
+                  const reader = new FileReader();
+                  reader.onload = () => {
+                    setReadingImage(false);
+                    if (typeof reader.result !== "string") {
+                      setEditError("Could not read that image. Choose another file.");
+                      return;
+                    }
+                    const image = reader.result;
+                    setDraftProfile((current) => ({ ...current, image }));
+                    setEditError(null);
+                  };
+                  reader.onerror = () => {
+                    setReadingImage(false);
+                    setEditError("Could not read that image. Choose another file.");
+                  };
+                  reader.readAsDataURL(file);
+                }}
+              />
+            </label>
+            {readingImage && <p className="text-[11px] text-[var(--sp-muted)]">Loading photo...</p>}
+          </div>
+          <div className="no-scrollbar max-h-[42dvh] space-y-3 overflow-y-auto">
+            {profileFields.map((field) => (
+              <label key={field.key} className="block">
+                <span className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[var(--sp-muted)]">
+                  {field.label}
+                </span>
+                <input
+                  type={field.type}
+                  value={draftProfile[field.key]}
+                  onChange={(event) =>
+                    setDraftProfile((current) => ({
+                      ...current,
+                      [field.key]: event.target.value,
+                    }))
+                  }
+                  required={field.key === "name"}
+                  maxLength={
+                    field.type === "number" ? undefined : field.key === "name" ? 60 : 120
+                  }
+                  min={field.type === "number" ? 0 : undefined}
+                  max={field.type === "number" ? 120 : undefined}
+                  autoComplete={field.autoComplete}
+                  className="mt-1.5 h-11 w-full rounded-xl border border-[var(--sp-line)] bg-[var(--sp-bg)] px-3 text-[13px] text-[var(--sp-ink)] focus:border-[var(--sp-brand-line)]/60 focus:outline-none"
+                />
+              </label>
+            ))}
+          </div>
+          {editError && (
+            <p role="alert" className="rounded-xl border border-[var(--sp-brand-line-strong)]/40 bg-[var(--sp-brand-fill)]/10 p-3 text-[11.5px] text-[var(--sp-body)]">
+              {editError}
+            </p>
+          )}
+          <div className="grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              onClick={() => setEditOpen(false)}
+              disabled={savingProfile}
+              className="h-11 rounded-xl border border-[var(--sp-line-strong)] text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--sp-body)]"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={savingProfile || readingImage || !profileReady}
+              className="ribbon h-11 rounded-xl text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--sp-on-brand)]"
+            >
+              {savingProfile ? "Saving..." : "Save profile"}
+            </button>
+          </div>
+          <p className="text-[10.5px] leading-relaxed text-[var(--sp-subtle)]">
+            Saved on this device and available after refresh. Profile details are not sent to an account or server.
+          </p>
+        </form>
+      </Sheet>
 
       <Sheet open={logoutOpen} onClose={() => setLogoutOpen(false)} title="Log out?" subtitle="SafePass">
         <p className="text-[13px] leading-relaxed text-[var(--sp-muted)]">

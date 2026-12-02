@@ -61,6 +61,7 @@ function Toggle({
 export default function SettingsSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { settings, toggleSetting, theme, toggleTheme, role, setRole, resetDemoData } = useApp();
   const [confirmReset, setConfirmReset] = useState(false);
+  const [resetError, setResetError] = useState<string | null>(null);
 
   return (
     <Sheet open={open} onClose={onClose} title="Settings"       subtitle="SafePass · Clark International Airport">
@@ -173,20 +174,31 @@ export default function SettingsSheet({ open, onClose }: { open: boolean; onClos
           <span className="text-sm font-semibold">Your data</span>
         </div>
         <p className="mt-1.5 text-xs leading-relaxed text-[var(--sp-muted)]">
-          Consistent with RA 10173 (Data Privacy Act), only what you type into an SOS request is kept,
-          and only in this browser session — name, contact and profile details come from the mock
-          profile. Location is simulated, never read from the device. Nothing is uploaded, and
-          everything is deleted when you reset or close the app.
+          Profile details and photos are saved in this browser on this device and persist after a
+          refresh. SOS requests are simulated and session-only; location is never read from the
+          device. Nothing is uploaded; reset demo data to restore the sample profile.
         </p>
+        {resetError && (
+          <p role="alert" className="mt-2 text-xs text-[var(--sp-brand-ink)]">
+            {resetError}
+          </p>
+        )}
         <button
           type="button"
-          onClick={() => {
+          onClick={async () => {
             if (!confirmReset) {
               setConfirmReset(true);
+              setResetError(null);
               return;
             }
-            resetDemoData();
-            setConfirmReset(false);
+            try {
+              await resetDemoData();
+              setConfirmReset(false);
+              setResetError(null);
+            } catch (error) {
+              console.error("Could not reset SafePass demo data.", error);
+              setResetError("Could not reset saved profile data. Please try again.");
+            }
           }}
           className="mt-2.5 flex h-9 w-full items-center justify-center gap-2 rounded-xl border border-[var(--sp-brand-line)]/40 text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--sp-brand-ink)]"
         >

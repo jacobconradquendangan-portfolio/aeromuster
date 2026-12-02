@@ -12,6 +12,7 @@ import {
   navSpots,
   type FloorId,
 } from "@/lib/data";
+import { useApp } from "@/lib/app-context";
 
 type ChatLink = { href: string; label: string };
 
@@ -789,7 +790,7 @@ const intents: Intent[] = [
     id: "greeting",
     patterns: [/^(?:hi|hello|hey|yo|good (?:morning|afternoon|evening)|kumusta|kamusta)\b/],
     reply:
-      "Hi Jane — I'm the SafePass assistant. I can list all 12 gates, run through the app's screens, walk you through an evacuation, find the right hotline or help after an incident. What do you need?",
+      "I'm the SafePass assistant. I can list all 12 gates, run through the app's screens, walk you through an evacuation, find the right hotline or help after an incident. What do you need?",
     suggestions: ["All gates", "App features", "Nearest exit", "Hotlines"],
   },
   {
@@ -835,11 +836,11 @@ function pickIntent(input: string): Intent | null {
   return best;
 }
 
-function initialMessage(): Message {
+function initialMessage(displayName: string): Message {
   return {
     id: 0,
     from: "bot",
-    text: "Hi Jane, I'm the SafePass assistant. Ask a question, tap Commands to browse topics, or type /help to see every slash command.",
+    text: `Hi ${displayName}, I'm the SafePass assistant. Ask a question, tap Commands to browse topics, or type /help to see every slash command.`,
     suggestions: ["/help", "App tutorial"],
   };
 }
@@ -848,6 +849,7 @@ const ackPattern = /^(?:yes|yeah|yep|ok(?:ay)?|sure|more|go on|and|then|next)[\s
 
 export default function ChatBar({ placeholder = "Ask SafePass" }: { placeholder?: string }) {
   const [open, setOpen] = useState(false);
+  const { profile } = useApp();
 
   return (
     <>
@@ -869,13 +871,21 @@ export default function ChatBar({ placeholder = "Ask SafePass" }: { placeholder?
           <RobotIcon className="h-6 w-6" />
         </button>
       </div>
-      <ChatSheet open={open} onClose={() => setOpen(false)} />
+      <ChatSheet open={open} onClose={() => setOpen(false)} displayName={profile.name} />
     </>
   );
 }
 
-function ChatSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const [messages, setMessages] = useState<Message[]>([initialMessage()]);
+function ChatSheet({
+  open,
+  onClose,
+  displayName,
+}: {
+  open: boolean;
+  onClose: () => void;
+  displayName: string;
+}) {
+  const [messages, setMessages] = useState<Message[]>([initialMessage(displayName)]);
   const [value, setValue] = useState("");
   const [thinking, setThinking] = useState(false);
   const [commandMenuOpen, setCommandMenuOpen] = useState(false);
@@ -1061,8 +1071,17 @@ function ChatSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
           sections: tagalogSections[matchedIntent.id] ?? matchedIntent.sections,
         }
       : matchedIntent;
-    lastIntent.current = intent;
-    return intent;
+    const response =
+      intent.id === "greeting"
+        ? {
+            ...intent,
+            reply: inTagalog
+              ? `Kumusta, ${displayName}! Makakatulong ako sa mga gate, evacuation, medical help, hotlines at paggamit ng SafePass. Ano ang kailangan mo?`
+              : `Hi ${displayName} — I'm the SafePass assistant. I can list all 12 gates, run through the app's screens, walk you through an evacuation, find the right hotline or help after an incident. What do you need?`,
+          }
+        : intent;
+    lastIntent.current = response;
+    return response;
   }
 
   function send(raw: string) {
@@ -1102,7 +1121,7 @@ function ChatSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
     setThinking(false);
     setValue("");
     setCommandMenuOpen(false);
-    setMessages([initialMessage()]);
+    setMessages([initialMessage(displayName)]);
   }
 
   function completeCommand(command: ChatCommand) {
@@ -1179,7 +1198,9 @@ function ChatSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
                     : "ml-auto ribbon text-[var(--sp-on-brand)]"
                 }`}
               >
-                {message.text}
+                {message.id === 0
+                  ? initialMessage(displayName).text
+                  : message.text}
                 {message.from === "bot" && message.showCommands && (
                   <div className="mt-2 space-y-1.5">
                     {commandGroups.map((group) => (

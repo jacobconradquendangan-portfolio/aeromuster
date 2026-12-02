@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { GearIcon } from "@/components/icons";
+import { GearIcon, ProfileIcon } from "@/components/icons";
 import SettingsSheet from "@/components/settings-sheet";
+import { useApp } from "@/lib/app-context";
 
 type Props = {
   title?: string;
@@ -19,6 +20,7 @@ export default function Header({
   right = "tools",
 }: Props) {
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const { profile } = useApp();
   const centered = align === "center";
 
   return (
@@ -84,7 +86,17 @@ export default function Header({
                 aria-label="Open profile"
                 className="h-9 w-9 overflow-hidden rounded-full border border-[var(--sp-brand-line)]/40 shadow-[0_0_14px_rgba(255,70,70,0.35)]"
               >
-                <img src="/img/avatar.jpg" alt="Jane Doe" className="h-full w-full object-cover" />
+                {profile.image ? (
+                  <img
+                    src={profile.image}
+                    alt={profile.name}
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  <span className="grid h-full w-full place-items-center bg-[var(--sp-tint)] text-[var(--sp-muted)]">
+                    <ProfileIcon className="h-6 w-6" />
+                  </span>
+                )}
               </Link>
             )}
           </div>
