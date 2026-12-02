@@ -16,7 +16,7 @@ const links = [
 
 export default function BottomNav() {
   const pathname = usePathname();
-  const { unread, openSos } = useApp();
+  const { unread, alertStateReady, openSos } = useApp();
 
   return (
     <>
@@ -57,7 +57,7 @@ export default function BottomNav() {
               >
                 <span className="relative">
                   <Icon className="h-[26px] w-[26px]" />
-                  {item.href === "/notifications" && unread > 0 && (
+                  {item.href === "/notifications" && alertStateReady && unread > 0 && (
                     <span className="absolute -right-1.5 -top-1 grid h-[15px] min-w-[15px] place-items-center rounded-full bg-[var(--sp-brand-fill)] px-1 text-[9px] font-bold leading-none text-[var(--sp-on-brand)] ring-2 ring-[var(--sp-bg)]">
                       {unread}
                     </span>

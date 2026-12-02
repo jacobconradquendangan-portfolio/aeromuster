@@ -9,7 +9,7 @@ import { useApp } from "@/lib/app-context";
 import { demoPasscode, sosStatusLabels } from "@/lib/data";
 
 export default function AdminAlertsPage() {
-  const { role, setRole, sosRequests, sosCrossTabSyncAvailable } = useApp();
+  const { role, setRole, sosRequests, sosCrossTabSyncAvailable, alertStorageError } = useApp();
   const [code, setCode] = useState("");
   const [error, setError] = useState<string | null>(null);
 
@@ -105,6 +105,15 @@ export default function AdminAlertsPage() {
             Exit role
           </button>
         </div>
+
+        {alertStorageError && (
+          <p
+            role="alert"
+            className="rounded-xl border border-[var(--sp-warning-line)]/35 bg-[var(--sp-warning-fill)]/10 p-3 text-[11px] leading-relaxed text-[var(--sp-warning-ink)]"
+          >
+            {alertStorageError}
+          </p>
+        )}
 
         <section
           aria-labelledby="admin-sos-requests-title"

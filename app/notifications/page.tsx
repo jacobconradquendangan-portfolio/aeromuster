@@ -14,13 +14,14 @@ const categoryStyles: Record<string, string> = {
 };
 
 export default function NotificationsPage() {
-  const { notices, markAllRead, unread, alerts } = useApp();
+  const { notices, markAllRead, unread, alerts, alertStateReady, alertStorageError } = useApp();
   const [expanded, setExpanded] = useState<string | null>("n1");
 
   useEffect(() => {
+    if (!alertStateReady) return;
     const timer = setTimeout(markAllRead, 2000);
     return () => clearTimeout(timer);
-  }, [markAllRead]);
+  }, [alertStateReady, markAllRead]);
 
   return (
     <main className="page-rise">
@@ -40,9 +41,18 @@ export default function NotificationsPage() {
             Notifications
           </h1>
           <span className="rounded-full border border-[var(--sp-line-strong)] bg-[var(--sp-tint)] px-2.5 py-1 text-[10px] uppercase tracking-[0.1em] text-[var(--sp-body)]">
-            {unread > 0 ? `${unread} new` : "All read"}
+            {!alertStateReady ? "Loading" : unread > 0 ? `${unread} new` : "All read"}
           </span>
         </div>
+
+        {alertStorageError && (
+          <p
+            role="alert"
+            className="rounded-xl border border-[var(--sp-warning-line)]/35 bg-[var(--sp-warning-fill)]/10 p-3 text-[11px] leading-relaxed text-[var(--sp-warning-ink)]"
+          >
+            {alertStorageError}
+          </p>
+        )}
 
         <div className="flex items-center justify-between gap-2 px-1">
           <h2 className="font-display text-lg font-semibold uppercase tracking-[0.1em] text-[var(--sp-ink)]">
@@ -57,7 +67,9 @@ export default function NotificationsPage() {
         </div>
 
         <div className="space-y-2">
-          {alerts.slice(0, 3).map((alert) => (
+          {!alertStateReady ? (
+            <p className="px-1 text-[11px] text-[var(--sp-muted)]">Loading alerts…</p>
+          ) : alerts.slice(0, 3).map((alert) => (
             <Link
               key={alert.id}
               href={`/alerts/${alert.id}`}
@@ -92,7 +104,9 @@ export default function NotificationsPage() {
         </div>
 
         <div className="space-y-2.5">
-          {notices.map((notice) => {
+          {!alertStateReady ? (
+            <p className="px-1 text-[11px] text-[var(--sp-muted)]">Loading notifications…</p>
+          ) : notices.map((notice) => {
             const isOpen = expanded === notice.id;
             return (
               <div

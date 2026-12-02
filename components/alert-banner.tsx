@@ -54,11 +54,11 @@ export default function AlertBanner() {
           type="button"
           onClick={() => acknowledgeAlert(alert.id)}
           disabled={alert.acknowledged}
-          className="flex h-9 items-center justify-center gap-1.5 rounded-xl border border-[var(--sp-line-strong)] px-3 text-[10.5px] font-semibold uppercase tracking-[0.08em] text-[var(--sp-ink)] disabled:opacity-60"
+          className="flex h-9 w-36 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-[var(--sp-line-strong)] px-3 text-[10.5px] font-semibold uppercase tracking-[0.08em] text-[var(--sp-ink)] disabled:opacity-60"
         >
           {alert.acknowledged ? (
             <>
-              <CheckIcon className="h-3.5 w-3.5 text-[var(--sp-success-ink)]" /> Ack
+              <CheckIcon className="h-3.5 w-3.5 text-[var(--sp-success-ink)]" /> Acknowledged
             </>
           ) : (
             "Acknowledge"

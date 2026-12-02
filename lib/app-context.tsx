@@ -73,6 +73,14 @@ type AdminAlertSyncMessage =
   | { type: "acknowledged"; alertId: string }
   | { type: "read-all" }
   | { type: "reset" };
+type PersistedAlertState = {
+  version: 1;
+  alerts: AirportAlert[];
+  notices: Notice[];
+  adminLog: AdminLogEntry[];
+};
+
+const alertStateStorageKey = "safepass-alert-state-v1";
 
 function isSosRequest(value: unknown): value is SosRequest {
   if (!value || typeof value !== "object") return false;
@@ -208,6 +216,26 @@ function parseAdminAlertSyncMessage(value: unknown): AdminAlertSyncMessage | nul
   return null;
 }
 
+function parsePersistedAlertState(value: string | null): PersistedAlertState | null {
+  if (!value) return null;
+
+  const parsed: unknown = JSON.parse(value);
+  if (!parsed || typeof parsed !== "object") {
+    throw new Error("Saved alert state is not an object.");
+  }
+  const state = parsed as Record<string, unknown>;
+  const snapshot = parseAdminAlertSyncMessage({ ...state, type: "snapshot" });
+  if (state.version !== 1 || !snapshot || snapshot.type !== "snapshot") {
+    throw new Error("Saved alert state has an unsupported version or invalid data.");
+  }
+  return {
+    version: 1,
+    alerts: snapshot.alerts,
+    notices: snapshot.notices,
+    adminLog: snapshot.adminLog,
+  };
+}
+
 function upsertSosRequest(requests: SosRequest[], nextRequest: SosRequest): SosRequest[] {
   const exists = requests.some((request) => request.id === nextRequest.id);
   return exists
@@ -236,6 +264,8 @@ function mergeById<T extends { id: string }>(current: T[], incoming: T[]): T[] {
 type AppState = {
   notices: Notice[];
   unread: number;
+  alertStateReady: boolean;
+  alertStorageError: string | null;
   markAllRead: () => void;
   settings: Settings;
   toggleSetting: (key: keyof Settings) => void;
@@ -287,6 +317,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [theme, setTheme] = useState<Theme>("light");
   const [alerts, setAlerts] = useState<AirportAlert[]>(seededAlerts);
   const [adminLog, setAdminLog] = useState<AdminLogEntry[]>(seededAdminLog);
+  const [alertStateReady, setAlertStateReady] = useState(false);
+  const [alertStorageError, setAlertStorageError] = useState<string | null>(null);
+  const [alertStorageRestoreError, setAlertStorageRestoreError] = useState<string | null>(null);
   const [role, setRole] = useState<Role>("passenger");
   const [profile, setProfile] = useState<PassengerProfile>(defaultPassengerProfile);
   const [profileReady, setProfileReady] = useState(false);
@@ -310,6 +343,47 @@ export function AppProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     document.documentElement.classList.toggle("theme-dark", theme === "dark");
   }, [theme]);
+
+  useEffect(() => {
+    try {
+      const savedState = parsePersistedAlertState(
+        window.localStorage.getItem(alertStateStorageKey),
+      );
+      if (savedState) {
+        alertsRef.current = savedState.alerts;
+        noticesRef.current = savedState.notices;
+        adminLogRef.current = savedState.adminLog;
+        setAlerts(savedState.alerts);
+        setNotices(savedState.notices);
+        setAdminLog(savedState.adminLog);
+      }
+    } catch (error) {
+      console.error("Could not restore saved alerts and notifications.", error);
+      setAlertStorageRestoreError(
+        "Saved alerts and notifications could not be restored from this browser.",
+      );
+    } finally {
+      setAlertStateReady(true);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!alertStateReady) return;
+
+    try {
+      const savedState: PersistedAlertState = {
+        version: 1,
+        alerts,
+        notices,
+        adminLog,
+      };
+      window.localStorage.setItem(alertStateStorageKey, JSON.stringify(savedState));
+      setAlertStorageError(null);
+    } catch (error) {
+      console.error("Could not save alerts and notification state.", error);
+      setAlertStorageError("Alerts and notification state could not be saved in this browser.");
+    }
+  }, [alertStateReady, alerts, notices, adminLog]);
 
   useEffect(() => {
     let active = true;
@@ -369,7 +443,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    if (typeof BroadcastChannel === "undefined") return;
+    if (!alertStateReady || typeof BroadcastChannel === "undefined") return;
 
     const channel = new BroadcastChannel("safepass-admin-alerts");
     alertChannel.current = channel;
@@ -449,7 +523,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       channel.close();
       alertChannel.current = null;
     };
-  }, []);
+  }, [alertStateReady]);
 
   useEffect(
     () => () => {
@@ -633,11 +707,17 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, [clearSosRequests]);
 
   const unread = notices.filter((notice) => !notice.read).length;
+  const alertStorageErrorMessage =
+    alertStorageRestoreError && alertStorageError
+      ? `${alertStorageRestoreError} ${alertStorageError}`
+      : alertStorageRestoreError ?? alertStorageError;
 
   const value = useMemo(
     () => ({
       notices,
       unread,
+      alertStateReady,
+      alertStorageError: alertStorageErrorMessage,
       markAllRead,
       settings,
       toggleSetting,
@@ -666,6 +746,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
     [
       notices,
       unread,
+      alertStateReady,
+      alertStorageErrorMessage,
       markAllRead,
       settings,
       toggleSetting,

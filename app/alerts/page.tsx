@@ -22,9 +22,22 @@ const severityStyle: Record<AlertSeverity, string> = {
 };
 
 export default function AlertsPage() {
-  const { alerts, acknowledgeAlert } = useApp();
+  const { alerts, acknowledgeAlert, alertStateReady } = useApp();
   const [expanded, setExpanded] = useState<string | null>(alerts[0]?.id ?? null);
   const openCount = alerts.filter((alert) => !alert.acknowledged).length;
+
+  if (!alertStateReady) {
+    return (
+      <main className="page-rise">
+        <Header title="Alerts" subtitle="Official CRK notices" right="settings" />
+        <div className="px-4 pt-6">
+          <div className="card rounded-2xl p-5 text-center text-[12px] text-[var(--sp-muted)]">
+            Loading alerts…
+          </div>
+        </div>
+      </main>
+    );
+  }
 
   return (
     <main className="page-rise">

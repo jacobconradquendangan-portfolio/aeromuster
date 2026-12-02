@@ -107,7 +107,7 @@ The displayed phone numbers are fictional placeholders. A call link may open a d
 
 The **Alerts** list shows sample alerts with type, severity, source, affected area, instructions, and acknowledgement state. An alert detail page provides links to evacuation, the map, routine navigation, and the Recovery Plan. Passengers can acknowledge an alert in the interface.
 
-Alerts, acknowledgement counts, delivery counts, timestamps, and notices are prototype data. Alerts published by the administrator, including test drills, sync to other open SafePass tabs in the same browser. They appear in the Notifications list and increase its unread badge until marked read; read state also syncs between open tabs. The app does not receive messages from an airport system or send push notifications.
+Alerts, acknowledgement counts, delivery counts, timestamps, and notices are prototype data. Alerts published by the administrator, including test drills, sync to other open SafePass tabs in the same browser. They appear in the Notifications list and increase its unread badge until marked read; read and acknowledgement state also sync between open tabs. Alerts, notices, read status, acknowledgements, and the activity log are saved in this browser's local storage, so they remain after refreshes and closing/reopening tabs. They are not shared across browsers or devices and can be removed by clearing browser data or resetting the demo. The app does not receive messages from an airport system or send push notifications.
 
 ### Recovery Plan
 
@@ -144,7 +144,7 @@ The console lets a presenter compose an alert by selecting an alert type and sev
 
 The dashboard also shows incoming mock SOS calls and assistance requests with their reference, location, routing, and simulated status. Open tabs in the same browser receive new requests and status changes. These requests are not real dispatches and do not persist after all tabs close or the app is reset.
 
-Publishing updates the alert list, Notifications list, unread badge, and activity log in open SafePass tabs in the same browser, whether the alert is a test or a standard publication. Delivery counts and acknowledgement figures are simulated. **Nothing is sent to passengers or airport systems.**
+Publishing updates the alert list, Notifications list, unread badge, and activity log in open SafePass tabs in the same browser, whether the alert is a test or a standard publication. The alert, unread/read state, acknowledgement status, and activity log persist in that browser's local storage across refreshes. Delivery counts and acknowledgement figures are simulated. **Nothing is sent to passengers or airport systems.**
 
 ## 4. SafePass chatbot
 
@@ -244,7 +244,7 @@ The comparison below uses `safepass research.pdf`, which describes five proposed
 
 | Research function | What the prototype demonstrates | Alignment and remaining gap |
 |---|---|---|
-| **Emergency alert and alarm system** | An administrator can compose a typed, severity-labelled alert, mark it as a test, and view simulated delivery figures, acknowledgements, and an activity log. Passenger screens show alerts and allow acknowledgement. | **Demonstration flow present; operational requirement not met.** The administrator passcode is public demo access, and alert publishing only changes in-app session state. There is no secure authorization, live delivery, or connection to airport systems. |
+| **Emergency alert and alarm system** | An administrator can compose a typed, severity-labelled alert, mark it as a test, and view simulated delivery figures, acknowledgements, and an activity log. Passenger screens show alerts and allow acknowledgement. Alert and notification state persists locally in the same browser. | **Demonstration flow present; operational requirement not met.** The administrator passcode is public demo access, and alerts are only saved in browser-local prototype storage. There is no secure authorization, live delivery, or connection to airport systems. |
 | **Evacuation map and route guidance** | Two schematic floor plans (Levels 1 & 2 and Level 3) show gates, exits, equipment, and assembly markers. Users can change floors, filter markers, zoom, pan, and open linked map views. | **Map interface present; accuracy and approval not established.** Equipment and position data are simulated. The app has no indoor positioning, and the maps/routes have not been verified as airport-approved plans. |
 | **Recovery and post-emergency information** | The Recovery Plan includes earthquake, fire, and medical scenarios, phased guidance, assistance points, and sample service updates. | **Partially aligned.** The research outline's sample recovery material covers earthquake, bomb threat, and serious injury/medical emergency. The prototype has no dedicated bomb-threat recovery plan; its fire plan is an additional scenario. All guidance and updates need review and approval. |
 | **SOS assistance requests** | Passengers can select a category, enter a description, edit a sample location, choose a contact-notification option, review the request, and see a reference and simulated status. | **Form and confirmation flow present; actual assistance routing not implemented.** No SOS is transmitted, no call is placed, no contact is notified, and the location is not collected from the device. |

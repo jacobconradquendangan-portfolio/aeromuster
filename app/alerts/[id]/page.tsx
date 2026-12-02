@@ -25,8 +25,21 @@ const severityStyle: Record<AlertSeverity, string> = {
 export default function AlertDetailPage() {
   const params = useParams<{ id: string }>();
   const id = Array.isArray(params.id) ? params.id[0] : params.id;
-  const { alerts, acknowledgeAlert } = useApp();
+  const { alerts, acknowledgeAlert, alertStateReady } = useApp();
   const alert = alerts.find((item) => item.id === id);
+
+  if (!alertStateReady) {
+    return (
+      <main className="page-rise">
+        <Header title="Alert detail" right="settings" />
+        <div className="px-4 pt-6">
+          <div className="card rounded-2xl p-5 text-center text-[12px] text-[var(--sp-muted)]">
+            Loading alert…
+          </div>
+        </div>
+      </main>
+    );
+  }
 
   if (!alert) {
     return (
