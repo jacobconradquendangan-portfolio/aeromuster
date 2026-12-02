@@ -76,8 +76,8 @@ export default function AlertConsole() {
           <ShieldCheckIcon className="h-4 w-4" /> Prototype console
         </p>
         <p className="mt-1.5 text-[11.5px] leading-relaxed text-[var(--sp-warning-ink)]">
-          Alerts published here only update this browser session. No push notification, radio call or
-          airport system is contacted.
+          Alerts update notifications in open tabs of this browser, including test drills. No push
+          notification, radio call or airport system is contacted.
         </p>
       </div>
 

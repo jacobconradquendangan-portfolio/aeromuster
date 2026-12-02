@@ -12,6 +12,7 @@ import {
 } from "react";
 import {
   alertKinds,
+  alertSeverities,
   initialNotices,
   seededAdminLog,
   seededAlerts,
@@ -60,6 +61,18 @@ type SosSyncMessage =
   | { type: "snapshot"; requests: SosRequest[] }
   | { type: "upsert"; request: SosRequest }
   | { type: "clear" };
+type AdminAlertSyncMessage =
+  | { type: "snapshot-request" }
+  | {
+      type: "snapshot";
+      alerts: AirportAlert[];
+      notices: Notice[];
+      adminLog: AdminLogEntry[];
+    }
+  | { type: "published"; alert: AirportAlert; notice: Notice; logEntry: AdminLogEntry }
+  | { type: "acknowledged"; alertId: string }
+  | { type: "read-all" }
+  | { type: "reset" };
 
 function isSosRequest(value: unknown): value is SosRequest {
   if (!value || typeof value !== "object") return false;
@@ -102,11 +115,122 @@ function parseSosSyncMessage(value: unknown): SosSyncMessage | null {
   return null;
 }
 
+function isAirportAlert(value: unknown): value is AirportAlert {
+  if (!value || typeof value !== "object") return false;
+  const alert = value as Record<string, unknown>;
+  return (
+    typeof alert.id === "string" &&
+    alertKinds.some((kind) => kind.id === alert.kind) &&
+    typeof alert.kindLabel === "string" &&
+    alertSeverities.some((severity) => severity.id === alert.severity) &&
+    typeof alert.headline === "string" &&
+    typeof alert.instructions === "string" &&
+    typeof alert.area === "string" &&
+    typeof alert.source === "string" &&
+    typeof alert.issuedAt === "string" &&
+    typeof alert.test === "boolean" &&
+    typeof alert.acknowledged === "boolean" &&
+    typeof alert.reached === "number" &&
+    typeof alert.ackCount === "number"
+  );
+}
+
+function isNotice(value: unknown): value is Notice {
+  if (!value || typeof value !== "object") return false;
+  const notice = value as Record<string, unknown>;
+  return (
+    typeof notice.id === "string" &&
+    typeof notice.title === "string" &&
+    typeof notice.body === "string" &&
+    typeof notice.time === "string" &&
+    (notice.category === "Emergency" ||
+      notice.category === "Advisory" ||
+      notice.category === "Notice") &&
+    typeof notice.read === "boolean"
+  );
+}
+
+function isAdminLogEntry(value: unknown): value is AdminLogEntry {
+  if (!value || typeof value !== "object") return false;
+  const entry = value as Record<string, unknown>;
+  return (
+    typeof entry.id === "string" &&
+    typeof entry.at === "string" &&
+    typeof entry.actor === "string" &&
+    typeof entry.action === "string" &&
+    typeof entry.detail === "string"
+  );
+}
+
+function parseAdminAlertSyncMessage(value: unknown): AdminAlertSyncMessage | null {
+  if (!value || typeof value !== "object") return null;
+  const message = value as Record<string, unknown>;
+
+  if (
+    message.type === "snapshot-request" ||
+    message.type === "read-all" ||
+    message.type === "reset"
+  ) {
+    return { type: message.type };
+  }
+  if (
+    message.type === "snapshot" &&
+    Array.isArray(message.alerts) &&
+    message.alerts.every(isAirportAlert) &&
+    Array.isArray(message.notices) &&
+    message.notices.every(isNotice) &&
+    Array.isArray(message.adminLog) &&
+    message.adminLog.every(isAdminLogEntry)
+  ) {
+    return {
+      type: "snapshot",
+      alerts: message.alerts,
+      notices: message.notices,
+      adminLog: message.adminLog,
+    };
+  }
+  if (
+    message.type === "published" &&
+    isAirportAlert(message.alert) &&
+    isNotice(message.notice) &&
+    isAdminLogEntry(message.logEntry)
+  ) {
+    return {
+      type: "published",
+      alert: message.alert,
+      notice: message.notice,
+      logEntry: message.logEntry,
+    };
+  }
+  if (message.type === "acknowledged" && typeof message.alertId === "string") {
+    return { type: "acknowledged", alertId: message.alertId };
+  }
+  return null;
+}
+
 function upsertSosRequest(requests: SosRequest[], nextRequest: SosRequest): SosRequest[] {
   const exists = requests.some((request) => request.id === nextRequest.id);
   return exists
     ? requests.map((request) => (request.id === nextRequest.id ? nextRequest : request))
     : [nextRequest, ...requests];
+}
+
+function upsertById<T extends { id: string }>(items: T[], nextItem: T): T[] {
+  return items.some((item) => item.id === nextItem.id)
+    ? items.map((item) => (item.id === nextItem.id ? nextItem : item))
+    : [nextItem, ...items];
+}
+
+function mergeById<T extends { id: string }>(current: T[], incoming: T[]): T[] {
+  const currentById = new Map(current.map((item) => [item.id, item]));
+  const incomingIds = new Set(incoming.map((item) => item.id));
+  return [
+    ...incoming.map((item) => {
+      const existing = currentById.get(item.id);
+      return existing ? { ...existing, ...item } : item;
+    }),
+    ...current.filter((item) => !incomingIds.has(item.id)),
+  ];
 }
 
 type AppState = {
@@ -171,6 +295,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [sosCrossTabSyncAvailable, setSosCrossTabSyncAvailable] = useState(false);
   const [sosState, setSosState] = useState<SosState>({ open: false });
   const timers = useRef<number[]>([]);
+  const noticesRef = useRef(notices);
+  const alertsRef = useRef(alerts);
+  const adminLogRef = useRef(adminLog);
+  const alertChannel = useRef<BroadcastChannel | null>(null);
   const sosRequestsRef = useRef(sosRequests);
   const sosChannel = useRef<BroadcastChannel | null>(null);
 
@@ -240,6 +368,89 @@ export function AppProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
+  useEffect(() => {
+    if (typeof BroadcastChannel === "undefined") return;
+
+    const channel = new BroadcastChannel("safepass-admin-alerts");
+    alertChannel.current = channel;
+    channel.onmessage = (event: MessageEvent<unknown>) => {
+      const message = parseAdminAlertSyncMessage(event.data);
+      if (!message) return;
+
+      if (message.type === "snapshot-request") {
+        channel.postMessage({
+          type: "snapshot",
+          alerts: alertsRef.current,
+          notices: noticesRef.current,
+          adminLog: adminLogRef.current,
+        });
+      } else if (message.type === "snapshot") {
+        const mergedAlerts = mergeById(alertsRef.current, message.alerts).map((alert) => {
+          const current = alertsRef.current.find((item) => item.id === alert.id);
+          return current?.acknowledged && !alert.acknowledged
+            ? {
+                ...alert,
+                acknowledged: true,
+                ackCount: Math.max(current.ackCount, alert.ackCount),
+              }
+            : alert;
+        });
+        const mergedNotices = mergeById(noticesRef.current, message.notices).map((notice) => {
+          const current = noticesRef.current.find((item) => item.id === notice.id);
+          return current?.read && !notice.read ? { ...notice, read: true } : notice;
+        });
+        const mergedAdminLog = mergeById(adminLogRef.current, message.adminLog);
+        alertsRef.current = mergedAlerts;
+        noticesRef.current = mergedNotices;
+        adminLogRef.current = mergedAdminLog;
+        setAlerts(mergedAlerts);
+        setNotices(mergedNotices);
+        setAdminLog(mergedAdminLog);
+      } else if (message.type === "published") {
+        const currentNotice = noticesRef.current.find((item) => item.id === message.notice.id);
+        const notice = currentNotice?.read ? { ...message.notice, read: true } : message.notice;
+        const nextAlerts = upsertById(alertsRef.current, message.alert);
+        const nextNotices = upsertById(noticesRef.current, notice);
+        const nextAdminLog = upsertById(adminLogRef.current, message.logEntry);
+        alertsRef.current = nextAlerts;
+        noticesRef.current = nextNotices;
+        adminLogRef.current = nextAdminLog;
+        setAlerts(nextAlerts);
+        setNotices(nextNotices);
+        setAdminLog(nextAdminLog);
+      } else if (message.type === "acknowledged") {
+        const nextAlerts = alertsRef.current.map((alert) =>
+          alert.id === message.alertId && !alert.acknowledged
+            ? {
+                ...alert,
+                acknowledged: true,
+                ackCount: Math.min(alert.reached, alert.ackCount + 1),
+              }
+            : alert,
+        );
+        alertsRef.current = nextAlerts;
+        setAlerts(nextAlerts);
+      } else if (message.type === "read-all") {
+        const nextNotices = noticesRef.current.map((notice) => ({ ...notice, read: true }));
+        noticesRef.current = nextNotices;
+        setNotices(nextNotices);
+      } else {
+        noticesRef.current = initialNotices;
+        alertsRef.current = seededAlerts;
+        adminLogRef.current = seededAdminLog;
+        setNotices(initialNotices);
+        setAlerts(seededAlerts);
+        setAdminLog(seededAdminLog);
+      }
+    };
+    channel.postMessage({ type: "snapshot-request" });
+
+    return () => {
+      channel.close();
+      alertChannel.current = null;
+    };
+  }, []);
+
   useEffect(
     () => () => {
       timers.current.forEach((timer) => window.clearTimeout(timer));
@@ -248,7 +459,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
   );
 
   const markAllRead = useCallback(() => {
-    setNotices((list) => list.map((notice) => ({ ...notice, read: true })));
+    const updated = noticesRef.current.map((notice) => ({ ...notice, read: true }));
+    noticesRef.current = updated;
+    setNotices(updated);
+    alertChannel.current?.postMessage({ type: "read-all" });
   }, []);
 
   const toggleSetting = useCallback((key: keyof Settings) => {
@@ -271,13 +485,18 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const acknowledgeAlert = useCallback((id: string) => {
-    setAlerts((list) =>
-      list.map((alert) =>
-        alert.id === id && !alert.acknowledged
-          ? { ...alert, acknowledged: true, ackCount: Math.min(alert.reached, alert.ackCount + 1) }
-          : alert,
-      ),
-    );
+    const current = alertsRef.current.find((alert) => alert.id === id);
+    if (!current || current.acknowledged) return;
+
+    const acknowledged = {
+      ...current,
+      acknowledged: true,
+      ackCount: Math.min(current.reached, current.ackCount + 1),
+    };
+    const updated = upsertById(alertsRef.current, acknowledged);
+    alertsRef.current = updated;
+    setAlerts(updated);
+    alertChannel.current?.postMessage({ type: "acknowledged", alertId: id });
   }, []);
 
   const publishAlert = useCallback((input: NewAlertInput): AirportAlert => {
@@ -297,29 +516,32 @@ export function AppProvider({ children }: { children: ReactNode }) {
       reached: input.test ? 1480 : 2130,
       ackCount: 0,
     };
+    const logEntry: AdminLogEntry = {
+      id: `log-${alert.id}`,
+      at: alert.issuedAt,
+      actor: "M. Santos · Alert administrator",
+      action: input.test ? "Sent test alert" : "Published alert",
+      detail: `${alert.headline} · ${alert.area}`,
+    };
+    const notice: Notice = {
+      id: `n-${alert.id}`,
+      title: alert.headline,
+      body: alert.instructions,
+      time: "Just now",
+      category: alert.severity === "info" ? "Notice" : "Emergency",
+      read: false,
+    };
 
-    setAlerts((list) => [alert, ...list]);
-    setAdminLog((log) => [
-      {
-        id: `log-${Date.now()}`,
-        at: alert.issuedAt,
-        actor: "M. Santos · Alert administrator",
-        action: input.test ? "Sent test alert" : "Published alert",
-        detail: `${alert.headline} · ${alert.area}`,
-      },
-      ...log,
-    ]);
-    setNotices((list) => [
-      {
-        id: `n-${alert.id}`,
-        title: alert.headline,
-        body: alert.instructions,
-        time: "Just now",
-        category: alert.severity === "info" ? "Notice" : "Emergency",
-        read: false,
-      },
-      ...list,
-    ]);
+    const nextAlerts = upsertById(alertsRef.current, alert);
+    const nextAdminLog = upsertById(adminLogRef.current, logEntry);
+    const nextNotices = upsertById(noticesRef.current, notice);
+    alertsRef.current = nextAlerts;
+    adminLogRef.current = nextAdminLog;
+    noticesRef.current = nextNotices;
+    setAlerts(nextAlerts);
+    setAdminLog(nextAdminLog);
+    setNotices(nextNotices);
+    alertChannel.current?.postMessage({ type: "published", alert, notice, logEntry });
     return alert;
   }, []);
 
@@ -388,9 +610,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const resetDemoData = useCallback(async () => {
     timers.current.forEach((timer) => window.clearTimeout(timer));
     timers.current = [];
+    noticesRef.current = initialNotices;
+    alertsRef.current = seededAlerts;
+    adminLogRef.current = seededAdminLog;
     setNotices(initialNotices);
     setAlerts(seededAlerts);
     setAdminLog(seededAdminLog);
+    alertChannel.current?.postMessage({ type: "reset" });
     setSettings(defaultSettings);
     setTheme("light");
     setRole("passenger");

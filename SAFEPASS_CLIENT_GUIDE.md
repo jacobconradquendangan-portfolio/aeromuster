@@ -107,7 +107,7 @@ The displayed phone numbers are fictional placeholders. A call link may open a d
 
 The **Alerts** list shows sample alerts with type, severity, source, affected area, instructions, and acknowledgement state. An alert detail page provides links to evacuation, the map, routine navigation, and the Recovery Plan. Passengers can acknowledge an alert in the interface.
 
-Alerts, acknowledgement counts, delivery counts, timestamps, and notices are local prototype data. The app does not receive messages from an airport system or send push notifications.
+Alerts, acknowledgement counts, delivery counts, timestamps, and notices are prototype data. Alerts published by the administrator, including test drills, sync to other open SafePass tabs in the same browser. They appear in the Notifications list and increase its unread badge until marked read; read state also syncs between open tabs. The app does not receive messages from an airport system or send push notifications.
 
 ### Recovery Plan
 
@@ -144,7 +144,7 @@ The console lets a presenter compose an alert by selecting an alert type and sev
 
 The dashboard also shows incoming mock SOS calls and assistance requests with their reference, location, routing, and simulated status. Open tabs in the same browser receive new requests and status changes. These requests are not real dispatches and do not persist after all tabs close or the app is reset.
 
-Publishing updates the alert list, notices, and activity log in the current app session. Delivery counts and acknowledgement figures are simulated. **Nothing is sent to passengers or airport systems.**
+Publishing updates the alert list, Notifications list, unread badge, and activity log in open SafePass tabs in the same browser, whether the alert is a test or a standard publication. Delivery counts and acknowledgement figures are simulated. **Nothing is sent to passengers or airport systems.**
 
 ## 4. SafePass chatbot
 
