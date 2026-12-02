@@ -28,6 +28,8 @@ import {
 
 type Settings = { alerts: boolean; largeText: boolean };
 
+export type Theme = "light" | "dark";
+
 export type NewAlertInput = {
   kind: AlertKind;
   severity: AlertSeverity;
@@ -53,6 +55,8 @@ type AppState = {
   markAllRead: () => void;
   settings: Settings;
   toggleSetting: (key: keyof Settings) => void;
+  theme: Theme;
+  toggleTheme: () => void;
   alerts: AirportAlert[];
   adminLog: AdminLogEntry[];
   publishAlert: (input: NewAlertInput) => AirportAlert;
@@ -91,6 +95,7 @@ function reference(): string {
 export function AppProvider({ children }: { children: ReactNode }) {
   const [notices, setNotices] = useState<Notice[]>(initialNotices);
   const [settings, setSettings] = useState<Settings>(defaultSettings);
+  const [theme, setTheme] = useState<Theme>("light");
   const [alerts, setAlerts] = useState<AirportAlert[]>(seededAlerts);
   const [adminLog, setAdminLog] = useState<AdminLogEntry[]>(seededAdminLog);
   const [role, setRole] = useState<Role>("passenger");
@@ -101,6 +106,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     document.documentElement.classList.toggle("large-text", settings.largeText);
   }, [settings.largeText]);
+
+  // Light is the default palette; the dark theme is an opt-in class on <html>.
+  useEffect(() => {
+    document.documentElement.classList.toggle("theme-dark", theme === "dark");
+  }, [theme]);
 
   useEffect(
     () => () => {
@@ -115,6 +125,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const toggleSetting = useCallback((key: keyof Settings) => {
     setSettings((current) => ({ ...current, [key]: !current[key] }));
+  }, []);
+
+  const toggleTheme = useCallback(() => {
+    setTheme((current) => (current === "light" ? "dark" : "light"));
   }, []);
 
   const acknowledgeAlert = useCallback((id: string) => {
@@ -227,6 +241,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setAlerts(seededAlerts);
     setAdminLog(seededAdminLog);
     setSettings(defaultSettings);
+    setTheme("light");
     setRole("passenger");
     setSosRequests([]);
     setSosState({ open: false });
@@ -241,6 +256,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
       markAllRead,
       settings,
       toggleSetting,
+      theme,
+      toggleTheme,
       alerts,
       adminLog,
       publishAlert,
@@ -262,6 +279,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
       markAllRead,
       settings,
       toggleSetting,
+      theme,
+      toggleTheme,
       alerts,
       adminLog,
       publishAlert,

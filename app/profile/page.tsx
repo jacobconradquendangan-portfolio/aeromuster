@@ -20,10 +20,10 @@ import { useApp } from "@/lib/app-context";
 import { sosStatusLabels, type SosStatus } from "@/lib/data";
 
 const statusTone: Record<SosStatus, string> = {
-  received: "border-[#ffb347]/40 bg-[#ffb347]/10 text-[#ffd97a]",
-  acknowledged: "border-[#63d8a1]/35 bg-[#43c288]/10 text-[#8fe3bb]",
-  assigned: "border-[#63d8a1]/50 bg-[#43c288]/18 text-[#a9f0cc]",
-  cancelled: "border-white/15 bg-white/[0.04] text-[#b98b8b]",
+  received: "border-[var(--sp-warning-line)]/40 bg-[var(--sp-orange-fill)]/10 text-[var(--sp-warning-ink)]",
+  acknowledged: "border-[var(--sp-success-line)]/35 bg-[var(--sp-success-fill)]/10 text-[var(--sp-success-ink)]",
+  assigned: "border-[var(--sp-success-line)]/50 bg-[var(--sp-success-fill)]/18 text-[var(--sp-success-ink)]",
+  cancelled: "border-[var(--sp-line-strong)] bg-[var(--sp-tint)] text-[var(--sp-subtle)]",
 };
 
 const personal = [
@@ -55,72 +55,72 @@ export default function ProfilePage() {
               <img
                 src="/img/avatar.jpg"
                 alt="Jane Doe"
-                className="h-[92px] w-[92px] rounded-full border-2 border-[#ffb3b3]/40 object-cover shadow-[0_0_22px_rgba(255,60,60,.25)]"
+                className="h-[92px] w-[92px] rounded-full border-2 border-[var(--sp-brand-line)]/40 object-cover shadow-[0_0_22px_rgba(255,60,60,.25)]"
               />
-              <span className="ribbon absolute -bottom-1 right-0 grid h-8 w-8 place-items-center rounded-full border-2 border-[#2a0509] text-white">
+              <span className="ribbon absolute -bottom-1 right-0 grid h-8 w-8 place-items-center rounded-full border-2 border-[var(--sp-line)] text-[var(--sp-on-brand)]">
                 <CameraIcon className="h-4 w-4" />
               </span>
             </div>
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-1.5">
-                <h1 className="truncate font-display text-[26px] font-semibold uppercase leading-none tracking-[0.02em] text-[#ffe4e4]">
+                <h1 className="truncate font-display text-[26px] font-semibold uppercase leading-none tracking-[0.02em] text-[var(--sp-ink)]">
                   Jane Doe, 24
                 </h1>
                 <span
                   aria-label="Verified passenger"
-                  className="grid h-4.5 w-4.5 shrink-0 place-items-center rounded-full bg-[#1d9bf0] text-white"
+                  className="grid h-4.5 w-4.5 shrink-0 place-items-center rounded-full bg-[#1d9bf0] text-[var(--sp-on-brand)]"
                 >
                   <CheckIcon className="h-3 w-3" />
                 </span>
               </div>
-              <div className="relative mt-2.5 h-2 w-full max-w-[150px] overflow-hidden rounded-full bg-[#5a3a12]">
+              <div className="relative mt-2.5 h-2 w-full max-w-[150px] overflow-hidden rounded-full bg-[var(--sp-track)]">
                 <div className="h-full w-[82%] rounded-full bg-[linear-gradient(90deg,#f0b429,#ffd97a)]" />
               </div>
-              <p className="mt-1.5 font-display text-[10px] uppercase tracking-[0.18em] text-[#e9c9a0]">
+              <p className="mt-1.5 font-display text-[10px] uppercase tracking-[0.18em] text-[var(--sp-warning-ink)]">
                 Profile 82% complete
               </p>
             </div>
           </div>
 
-          <div className="mt-3 flex items-center justify-between border-t border-white/10 pt-2.5">
-            <span className="flex items-center gap-1.5 text-[10.5px] uppercase tracking-[0.1em] text-[#d8adad]">
+          <div className="mt-3 flex items-center justify-between border-t border-[var(--sp-line)] pt-2.5">
+            <span className="flex items-center gap-1.5 text-[10.5px] uppercase tracking-[0.1em] text-[var(--sp-muted)]">
               <ShieldCheckIcon className="h-3.5 w-3.5" /> Verified via eGovPH
             </span>
-            <span className="font-display text-[15px] uppercase tracking-[0.16em] text-[#ffe4e4]">
+            <span className="font-display text-[15px] uppercase tracking-[0.16em] text-[var(--sp-ink)]">
               Profile
             </span>
           </div>
         </div>
 
         <div className="ribbon rounded-full py-1.5 text-center">
-          <h2 className="font-display text-[16px] font-semibold uppercase tracking-[0.1em] text-white">
+          <h2 className="font-display text-[16px] font-semibold uppercase tracking-[0.1em] text-[var(--sp-on-brand)]">
             Personal information
           </h2>
         </div>
         <div className="card space-y-2 rounded-2xl p-4">
           {personal.map((row) => (
             <div key={row.label} className="flex gap-2 text-[12.5px] leading-relaxed">
-              <span className="shrink-0 font-semibold text-[#ffe4e4]">{row.label}:</span>
-              <span className="min-w-0 text-[#e6c0c0]">{row.value}</span>
+              <span className="shrink-0 font-semibold text-[var(--sp-ink)]">{row.label}:</span>
+              <span className="min-w-0 text-[var(--sp-body)]">{row.value}</span>
             </div>
           ))}
         </div>
 
         <div className="ribbon rounded-full py-1.5 text-center">
-          <h2 className="font-display text-[16px] font-semibold uppercase tracking-[0.1em] text-white">
+          <h2 className="font-display text-[16px] font-semibold uppercase tracking-[0.1em] text-[var(--sp-on-brand)]">
             Emergency contact
           </h2>
         </div>
         <div className="card space-y-2 rounded-2xl p-4">
           {contact.map((row) => (
             <div key={row.label} className="flex gap-2 text-[12.5px] leading-relaxed">
-              <span className="shrink-0 font-semibold text-[#ffe4e4]">{row.label}:</span>
-              <span className="min-w-0 flex-1 text-[#e6c0c0]">{row.value}</span>
+              <span className="shrink-0 font-semibold text-[var(--sp-ink)]">{row.label}:</span>
+              <span className="min-w-0 flex-1 text-[var(--sp-body)]">{row.value}</span>
               {row.label === "Contact Number" && (
                 <a
                   href="tel:09991212233"
                   aria-label="Call emergency contact"
-                  className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#3f0b12] text-[#ff8b8b]"
+                  className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[var(--sp-surface)] text-[var(--sp-brand-ink)]"
                 >
                   <PhoneIcon className="h-3.5 w-3.5" />
                 </a>
@@ -130,13 +130,13 @@ export default function ProfilePage() {
         </div>
 
         <div className="ribbon rounded-full py-1.5 text-center">
-          <h2 className="font-display text-[16px] font-semibold uppercase tracking-[0.1em] text-white">
+          <h2 className="font-display text-[16px] font-semibold uppercase tracking-[0.1em] text-[var(--sp-on-brand)]">
             My assistance requests
           </h2>
         </div>
         {sosRequests.length === 0 ? (
           <div className="card rounded-2xl p-4">
-            <p className="text-[12px] leading-relaxed text-[#d8adad]">
+            <p className="text-[12px] leading-relaxed text-[var(--sp-muted)]">
               No SOS requests yet. Use the red button on any screen to report an incident; the request
               reference and its status appear here.
             </p>
@@ -147,10 +147,10 @@ export default function ProfilePage() {
               <div key={request.id} className="card rounded-2xl p-3.5">
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <p className="font-display text-[15px] uppercase tracking-[0.04em] text-[#ffe4e4]">
+                    <p className="font-display text-[15px] uppercase tracking-[0.04em] text-[var(--sp-ink)]">
                       {request.categoryLabel}
                     </p>
-                    <p className="text-[10.5px] text-[#c9a0a0]">
+                    <p className="text-[10.5px] text-[var(--sp-muted)]">
                       Ref {request.ref} · {request.createdAt}
                     </p>
                   </div>
@@ -160,10 +160,10 @@ export default function ProfilePage() {
                     {sosStatusLabels[request.status]}
                   </span>
                 </div>
-                <p className="mt-1 line-clamp-2 text-[11.5px] leading-relaxed text-[#d8adad]">
+                <p className="mt-1 line-clamp-2 text-[11.5px] leading-relaxed text-[var(--sp-muted)]">
                   “{request.description}”
                 </p>
-                <p className="mt-1 text-[10.5px] text-[#b98b8b]">
+                <p className="mt-1 text-[10.5px] text-[var(--sp-subtle)]">
                   {request.routedTo} · {request.location}
                   {request.notifyContact ? " · contact notified" : ""}
                 </p>
@@ -171,7 +171,7 @@ export default function ProfilePage() {
                   <button
                     type="button"
                     onClick={() => cancelSosRequest(request.id)}
-                    className="mt-2 rounded-lg border border-white/15 px-2.5 py-1 text-[10px] uppercase tracking-[0.08em] text-[#e6c0c0]"
+                    className="mt-2 rounded-lg border border-[var(--sp-line-strong)] px-2.5 py-1 text-[10px] uppercase tracking-[0.08em] text-[var(--sp-body)]"
                   >
                     Cancel request
                   </button>
@@ -180,7 +180,7 @@ export default function ProfilePage() {
             ))}
           </div>
         )}
-        <p className="flex items-start gap-2 px-1 text-[10.5px] leading-relaxed text-[#b98b8b]">
+        <p className="flex items-start gap-2 px-1 text-[10.5px] leading-relaxed text-[var(--sp-subtle)]">
           <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
           Requests and status changes are simulated in this prototype. Nothing is transmitted to an
           airport desk.
@@ -189,57 +189,57 @@ export default function ProfilePage() {
         <div className="card overflow-hidden rounded-2xl">
           <Link
             href="/alerts"
-            className="flex items-center justify-between gap-3 border-b border-white/10 px-4 py-3.5 active:bg-white/[0.03]"
+            className="flex items-center justify-between gap-3 border-b border-[var(--sp-line)] px-4 py-3.5 active:bg-[var(--sp-tint)]"
           >
-            <span className="flex items-center gap-2 font-display text-[17px] uppercase tracking-[0.08em] text-[#ffe4e4]">
-              <BellIcon className="h-5 w-5 text-[#ff9c9c]" /> Alerts
+            <span className="flex items-center gap-2 font-display text-[17px] uppercase tracking-[0.08em] text-[var(--sp-ink)]">
+              <BellIcon className="h-5 w-5 text-[var(--sp-brand-ink)]" /> Alerts
             </span>
-            <ChevronRight className="h-4 w-4 text-[#ffc9c9]" />
+            <ChevronRight className="h-4 w-4 text-[var(--sp-body)]" />
           </Link>
           <Link
             href="/admin/alerts"
-            className="flex items-center justify-between gap-3 border-b border-white/10 px-4 py-3.5 active:bg-white/[0.03]"
+            className="flex items-center justify-between gap-3 border-b border-[var(--sp-line)] px-4 py-3.5 active:bg-[var(--sp-tint)]"
           >
-            <span className="flex items-center gap-2 font-display text-[17px] uppercase tracking-[0.08em] text-[#ffe4e4]">
-              <ClipboardIcon className="h-5 w-5 text-[#ff9c9c]" /> Administrator console
+            <span className="flex items-center gap-2 font-display text-[17px] uppercase tracking-[0.08em] text-[var(--sp-ink)]">
+              <ClipboardIcon className="h-5 w-5 text-[var(--sp-brand-ink)]" /> Administrator console
             </span>
-            <ChevronRight className="h-4 w-4 text-[#ffc9c9]" />
+            <ChevronRight className="h-4 w-4 text-[var(--sp-body)]" />
           </Link>
           <a
             href="https://e.gov.ph"
             target="_blank"
             rel="noreferrer"
-            className="flex items-center justify-between gap-3 border-b border-white/10 px-4 py-3.5 active:bg-white/[0.03]"
+            className="flex items-center justify-between gap-3 border-b border-[var(--sp-line)] px-4 py-3.5 active:bg-[var(--sp-tint)]"
           >
-            <span className="font-display text-[17px] uppercase tracking-[0.08em] text-[#ffe4e4]">
+            <span className="font-display text-[17px] uppercase tracking-[0.08em] text-[var(--sp-ink)]">
               eGovPH
             </span>
             <span className="font-display text-lg font-semibold tracking-tight">
-              <span className="text-[#2f6fd0]">e</span>
-              <span className="text-[#d9a400]">Gov</span>
-              <span className="text-[#c8102e]">PH</span>
+              <span className="text-[var(--sp-info-ink)]">e</span>
+              <span className="text-[var(--sp-warning-ink)]">Gov</span>
+              <span className="text-[var(--sp-brand-ink)]">PH</span>
             </span>
           </a>
           <button
             type="button"
             onClick={() => setLogoutOpen(true)}
-            className="flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left active:bg-white/[0.03]"
+            className="flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left active:bg-[var(--sp-tint)]"
           >
-            <span className="font-display text-[17px] uppercase tracking-[0.08em] text-[#ffe4e4]">
+            <span className="font-display text-[17px] uppercase tracking-[0.08em] text-[var(--sp-ink)]">
               Logout
             </span>
-            <LogoutIcon className="h-5 w-5 text-[#ffc9c9]" />
+            <LogoutIcon className="h-5 w-5 text-[var(--sp-body)]" />
           </button>
         </div>
 
-        <p className="px-1 text-[10.5px] leading-relaxed text-[#b98b8b]">
+        <p className="px-1 text-[10.5px] leading-relaxed text-[var(--sp-subtle)]">
           Your emergency profile is shared with CRK security only when you send an SOS request. Data
           stays in this browser session under RA 10173 — reset it from Settings.
         </p>
       </div>
 
       <Sheet open={logoutOpen} onClose={() => setLogoutOpen(false)} title="Log out?" subtitle="SafePass">
-        <p className="text-[13px] leading-relaxed text-[#e0b8b8]">
+        <p className="text-[13px] leading-relaxed text-[var(--sp-muted)]">
           Emergency maps and hotlines stay available without an account. You will need to sign in
           again with eGovPH to send SOS alerts.
         </p>
@@ -250,14 +250,14 @@ export default function ProfilePage() {
             setSignedOut(true);
             setTimeout(() => router.push("/"), 1400);
           }}
-          className="ribbon mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-2xl font-display text-base uppercase tracking-[0.1em] text-white"
+          className="ribbon mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-2xl font-display text-base uppercase tracking-[0.1em] text-[var(--sp-on-brand)]"
         >
           <LogoutIcon className="h-4 w-4" /> Log out
         </button>
         <button
           type="button"
           onClick={() => setLogoutOpen(false)}
-          className="mt-2 w-full rounded-2xl border border-white/15 py-3 text-sm text-[#e6c0c0]"
+          className="mt-2 w-full rounded-2xl border border-[var(--sp-line-strong)] py-3 text-sm text-[var(--sp-body)]"
         >
           Stay signed in
         </button>
@@ -265,7 +265,7 @@ export default function ProfilePage() {
 
       {signedOut && (
         <div className="fixed inset-x-0 top-[calc(env(safe-area-inset-top)+14px)] z-[70] flex justify-center px-4">
-          <div className="flex items-center gap-2 rounded-full border border-white/15 bg-[#1b0408]/95 px-4 py-2.5 text-[12px] text-[#ffe4e4] shadow-2xl backdrop-blur">
+          <div className="flex items-center gap-2 rounded-full border border-[var(--sp-line-strong)] bg-[var(--sp-bg)]/95 px-4 py-2.5 text-[12px] text-[var(--sp-ink)] shadow-2xl backdrop-blur">
             <CheckIcon className="h-4 w-4 text-[#4ade80]" /> Signed out — emergency tools remain available
           </div>
         </div>

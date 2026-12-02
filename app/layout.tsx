@@ -25,12 +25,12 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     title: "SafePass",
-    statusBarStyle: "black-translucent",
+    statusBarStyle: "default",
   },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#2a0509",
+  themeColor: "#f7f2ed",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",

@@ -21,15 +21,15 @@ function markerText(pin: MapPin): string {
 function markerClass(pin: MapPin, isSelected: boolean): string {
   const shape =
     pin.kind === "gate"
-      ? "h-6 w-6 rounded-md bg-[#a5121e] text-[11px] font-bold text-white border-white/60"
+      ? "h-6 w-6 rounded-md bg-[var(--sp-brand-fill)] text-[11px] font-bold text-[var(--sp-on-brand)] border-white/60"
       : pin.kind === "extinguisher" || pin.kind === "hose"
         ? "h-5 w-5 rounded-full bg-[#e0912a] text-[9px] font-bold text-[#3a1b00] border-white/70"
         : pin.kind === "aed"
-          ? "h-5 w-5 rounded-full bg-[#f7efec] text-[9px] font-bold text-[#a5121e] border-[#a5121e]/50"
-          : "h-5 w-5 rounded-full bg-[#2f8f5b] text-white border-white/70";
+          ? "h-5 w-5 rounded-full bg-[var(--sp-chip)] text-[9px] font-bold text-[var(--sp-brand)] border-[var(--sp-brand-line)]/50"
+          : "h-5 w-5 rounded-full bg-[var(--sp-success-fill)] text-[var(--sp-on-brand)] border-white/70";
 
   return `relative grid place-items-center border shadow-[0_2px_6px_rgba(0,0,0,.35)] transition ${shape}${
-    isSelected ? " ring-2 ring-white ring-offset-1 ring-offset-[#28060b]" : ""
+    isSelected ? " ring-2 ring-[var(--sp-ink)] ring-offset-1 ring-offset-[var(--sp-bg)]" : ""
   }`;
 }
 
@@ -67,7 +67,7 @@ export default function TerminalPlan({
             onClick={() => onPinSelect(pin)}
             aria-label={pin.note ? `${pin.name}. ${pin.note}` : pin.name}
             aria-pressed={isSelected}
-            className={`absolute -translate-x-1/2 -translate-y-1/2 p-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#28060b] active:scale-95 ${
+            className={`absolute -translate-x-1/2 -translate-y-1/2 p-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sp-ink)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--sp-bg)] active:scale-95 ${
               isSelected ? "z-10" : "z-0"
             }`}
             style={{ left: `${pin.point.x}%`, top: `${pin.point.y}%` }}
@@ -76,11 +76,11 @@ export default function TerminalPlan({
               <>
                 <span
                   aria-hidden
-                  className="pointer-events-none absolute inset-0 m-auto h-8 w-8 rounded-lg border-2 border-[#ff3b45]/70 shadow-[0_0_10px_rgba(255,59,69,.55)]"
+                  className="pointer-events-none absolute inset-0 m-auto h-8 w-8 rounded-lg border-2 border-[var(--sp-brand-line-strong)]/70 shadow-[0_0_10px_rgba(255,59,69,.55)]"
                 />
                 <span
                   aria-hidden
-                  className="pointer-events-none absolute inset-0 m-auto h-6 w-6 animate-ping rounded-md border-2 border-[#ff3b45]"
+                  className="pointer-events-none absolute inset-0 m-auto h-6 w-6 animate-ping rounded-md border-2 border-[var(--sp-brand-line-strong)]"
                 />
               </>
             )}

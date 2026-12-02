@@ -184,7 +184,7 @@ export default function MapPage() {
       <div className="space-y-3 px-4 pt-4">
         <ChatBar />
 
-        <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-[#e9dfdc] shadow-[0_20px_50px_-24px_rgba(0,0,0,.95)]">
+        <div className="relative overflow-hidden rounded-2xl border border-[var(--sp-line)] bg-[var(--sp-chip)] shadow-[0_20px_50px_-24px_rgba(0,0,0,.95)]">
           <div
             ref={scrollerRef}
             onPointerDown={onPointerDown}
@@ -210,18 +210,18 @@ export default function MapPage() {
               />
             </div>
           </div>
-          <div className="flex items-center justify-between gap-3 border-t border-[#c3a9a3]/50 bg-[#fdf8f5] px-3 py-2">
+          <div className="flex items-center justify-between gap-3 border-t border-[var(--sp-line)]/50 bg-[var(--sp-chip)] px-3 py-2">
             <div className="flex items-center gap-1">
               <button
                 type="button"
                 onClick={() => zoomBy(-0.5)}
                 disabled={zoom <= 1}
                 aria-label="Zoom out"
-                className="grid h-8 w-8 place-items-center rounded-md border border-[#7a1d24]/25 bg-white text-base leading-none text-[#7a1d24] disabled:opacity-35 active:scale-95"
+                className="grid h-8 w-8 place-items-center rounded-md border border-[var(--sp-line)]/25 bg-[var(--sp-knob)] text-base leading-none text-[var(--sp-on-chip)] disabled:opacity-35 active:scale-95"
               >
                 −
               </button>
-              <span className="w-11 text-center text-[10.5px] font-semibold tabular-nums text-[#7a1d24]">
+              <span className="w-11 text-center text-[10.5px] font-semibold tabular-nums text-[var(--sp-on-chip)]">
                 {Math.round(zoom * 100)}%
               </span>
               <button
@@ -229,12 +229,12 @@ export default function MapPage() {
                 onClick={() => zoomBy(0.5)}
                 disabled={zoom >= 3}
                 aria-label="Zoom in"
-                className="grid h-8 w-8 place-items-center rounded-md border border-[#7a1d24]/25 bg-white text-base leading-none text-[#7a1d24] disabled:opacity-35 active:scale-95"
+                className="grid h-8 w-8 place-items-center rounded-md border border-[var(--sp-line)]/25 bg-[var(--sp-knob)] text-base leading-none text-[var(--sp-on-chip)] disabled:opacity-35 active:scale-95"
               >
                 +
               </button>
             </div>
-            <p className="text-[9.5px] uppercase tracking-[0.1em] text-[#8f5b60]">
+            <p className="text-[9.5px] uppercase tracking-[0.1em] text-[var(--sp-muted)]">
               Zoom · drag to pan
             </p>
           </div>
@@ -244,22 +244,22 @@ export default function MapPage() {
           <button
             type="button"
             onClick={() => setPickerOpen(true)}
-            className="flex flex-1 items-center gap-2.5 rounded-xl border border-[#ffb3b3]/30 bg-[#240509]/90 px-3 py-2.5 text-left active:scale-95"
+            className="flex flex-1 items-center gap-2.5 rounded-xl border border-[var(--sp-brand-line)]/30 bg-[var(--sp-bg)]/90 px-3 py-2.5 text-left active:scale-95"
           >
-            <LayersIcon className="h-5 w-5 shrink-0 text-[#ff8b8b]" />
+            <LayersIcon className="h-5 w-5 shrink-0 text-[var(--sp-brand-ink)]" />
             <span className="min-w-0 flex-1">
-              <span className="block truncate font-display text-sm uppercase leading-none tracking-[0.08em] text-[#ffd9d9]">
+              <span className="block truncate font-display text-sm uppercase leading-none tracking-[0.08em] text-[var(--sp-ink)]">
                 {floor.label}
               </span>
-              <span className="mt-1 block text-[9px] uppercase tracking-[0.1em] text-[#d3a8a8]">
+              <span className="mt-1 block text-[9px] uppercase tracking-[0.1em] text-[var(--sp-muted)]">
                 Change floor
               </span>
             </span>
-            <ChevronDown className="h-4 w-4 shrink-0 text-[#e6c0c0]" />
+            <ChevronDown className="h-4 w-4 shrink-0 text-[var(--sp-body)]" />
           </button>
 
-          <div className="flex shrink-0 items-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.04] px-2.5 py-3 text-[10px] uppercase tracking-[0.06em] text-[#ffd9d9]">
-            <span className="h-1.5 w-6 rounded-full bg-[#e01d2a]" />
+          <div className="flex shrink-0 items-center gap-1.5 rounded-xl border border-[var(--sp-line)] bg-[var(--sp-tint)] px-2.5 py-3 text-[10px] uppercase tracking-[0.06em] text-[var(--sp-ink)]">
+            <span className="h-1.5 w-6 rounded-full bg-[var(--sp-brand-fill)]" />
             Evacuation route
           </div>
         </div>
@@ -277,8 +277,8 @@ export default function MapPage() {
                 aria-pressed={active}
                 className={`shrink-0 rounded-full border px-3 py-1.5 text-[10.5px] uppercase tracking-[0.06em] ${
                   active
-                    ? "border-[#ff6b6b]/60 bg-[#ff3b45]/15 text-[#ffd0d0]"
-                    : "border-white/12 bg-white/[0.03] text-[#c9a0a0]"
+                    ? "border-[var(--sp-brand-line)]/60 bg-[var(--sp-brand-fill)]/15 text-[var(--sp-body)]"
+                    : "border-[var(--sp-line)] bg-[var(--sp-tint)] text-[var(--sp-muted)]"
                 }`}
               >
                 {filter.label}
@@ -288,8 +288,8 @@ export default function MapPage() {
         </div>
 
         {highlightPin && (
-          <div className="flex items-start gap-2 rounded-xl border border-[#ff6b6b]/35 bg-[#ff3b45]/10 p-3 text-[11.5px] leading-relaxed text-[#ffd9d9]">
-            <MapPinIcon className="mt-0.5 h-4 w-4 shrink-0 text-[#ff8b8b]" />
+          <div className="flex items-start gap-2 rounded-xl border border-[var(--sp-brand-line)]/35 bg-[var(--sp-brand-fill)]/10 p-3 text-[11.5px] leading-relaxed text-[var(--sp-ink)]">
+            <MapPinIcon className="mt-0.5 h-4 w-4 shrink-0 text-[var(--sp-brand-ink)]" />
             <span>
               <span className="font-semibold">{highlightPin.name}</span> is highlighted on the{" "}
               {floor.label} plan. Tap the pin to open its location card.
@@ -297,28 +297,28 @@ export default function MapPage() {
           </div>
         )}
 
-        <p className="px-1 text-[10.5px] leading-relaxed text-[#c9a0a0]">
+        <p className="px-1 text-[10.5px] leading-relaxed text-[var(--sp-muted)]">
           Tap a numbered gate or a safety marker for its location.{" "}
-          <span className="text-[#ffb3b3]">E</span> extinguisher ·{" "}
-          <span className="text-[#ffb3b3]">H</span> hose reel ·{" "}
-          <span className="text-[#ffb3b3]">A</span> AED
+          <span className="text-[var(--sp-brand-ink)]">E</span> extinguisher ·{" "}
+          <span className="text-[var(--sp-brand-ink)]">H</span> hose reel ·{" "}
+          <span className="text-[var(--sp-brand-ink)]">A</span> AED
         </p>
 
         <div className="card rounded-2xl p-4">
           <div className="flex items-center gap-2">
-            <MapPinIcon className="h-4 w-4 text-[#ff8b8b]" />
-            <p className="font-display text-base uppercase tracking-[0.1em] text-[#ffd9d9]">
+            <MapPinIcon className="h-4 w-4 text-[var(--sp-brand-ink)]" />
+            <p className="font-display text-base uppercase tracking-[0.1em] text-[var(--sp-ink)]">
               You are here
             </p>
           </div>
-          <p className="mt-1.5 text-[12px] leading-relaxed text-[#e0b8b8]">
+          <p className="mt-1.5 text-[12px] leading-relaxed text-[var(--sp-muted)]">
             {floorId === "12"
               ? "Terminal 3, Level 2 · central concourse, near Gate 7. The nearest emergency stairs are 40 m towards the main hall."
               : "Your position is on the Level 1 & 2 plan — near Gate 7, central concourse. On Level 3, the nearest exits are the north pier stairwells."}
           </p>
-          <div className="mt-3 flex items-start gap-2 rounded-xl border border-[#43c288]/25 bg-[#43c288]/10 p-3">
-            <ShieldCheckIcon className="mt-0.5 h-4 w-4 shrink-0 text-[#63d8a1]" />
-            <p className="text-[11px] leading-relaxed text-[#c9edd9]">
+          <div className="mt-3 flex items-start gap-2 rounded-xl border border-[var(--sp-success-line)]/25 bg-[var(--sp-success-fill)]/10 p-3">
+            <ShieldCheckIcon className="mt-0.5 h-4 w-4 shrink-0 text-[var(--sp-success-ink)]" />
+            <p className="text-[11px] leading-relaxed text-[var(--sp-success-ink)]">
               This map is saved on your device and works without a signal. Safety-equipment
               positions are simulated for this prototype — follow marshals over the app if
               instructions differ.
@@ -351,23 +351,23 @@ export default function MapPage() {
                 }}
                 className={`flex w-full items-start gap-3 rounded-2xl border p-3.5 text-left transition active:scale-[.99] ${
                   active
-                    ? "border-[#ff5b63]/60 bg-[#ff3b45]/10"
-                    : "border-white/10 bg-white/[0.03]"
+                    ? "border-[var(--sp-brand-line-strong)]/60 bg-[var(--sp-brand-fill)]/10"
+                    : "border-[var(--sp-line)] bg-[var(--sp-tint)]"
                 }`}
               >
                 <span
                   className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl font-display text-sm font-semibold ${
-                    active ? "bg-[#c20f1d] text-white" : "bg-[#e8dcdc] text-[#7a1d24]"
+                    active ? "bg-[var(--sp-brand-fill)] text-[var(--sp-on-brand)]" : "bg-[var(--sp-chip)] text-[var(--sp-on-chip)]"
                   }`}
                 >
                   {item.short}
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="flex items-center gap-2 font-display text-lg uppercase tracking-[0.06em] text-[#ffd9d9]">
+                  <span className="flex items-center gap-2 font-display text-lg uppercase tracking-[0.06em] text-[var(--sp-ink)]">
                     {item.label}
-                    {active && <CheckIcon className="h-4 w-4 text-[#ff8b8b]" />}
+                    {active && <CheckIcon className="h-4 w-4 text-[var(--sp-brand-ink)]" />}
                   </span>
-                  <span className="mt-0.5 block text-[11.5px] leading-relaxed text-[#d8adad]">
+                  <span className="mt-0.5 block text-[11.5px] leading-relaxed text-[var(--sp-muted)]">
                     {item.detail}
                   </span>
                 </span>
@@ -402,20 +402,20 @@ export default function MapPage() {
           {selected && (
             <div className="pb-2">
               {selected.nearest && (
-                <p className="mb-2 flex items-start gap-2 rounded-xl border border-white/10 bg-white/[0.03] p-3 text-[12px] leading-relaxed text-[#e6c0c0]">
-                  <MapPinIcon className="mt-0.5 h-4 w-4 shrink-0 text-[#ff8b8b]" />
+                <p className="mb-2 flex items-start gap-2 rounded-xl border border-[var(--sp-line)] bg-[var(--sp-tint)] p-3 text-[12px] leading-relaxed text-[var(--sp-body)]">
+                  <MapPinIcon className="mt-0.5 h-4 w-4 shrink-0 text-[var(--sp-brand-ink)]" />
                   <span>
-                    <span className="text-[#d3a8a8]">Nearest landmark:</span> {selected.nearest}
+                    <span className="text-[var(--sp-muted)]">Nearest landmark:</span> {selected.nearest}
                   </span>
                 </p>
               )}
-              <div className="rounded-xl border border-[#e0912a]/30 bg-[#e0912a]/10 p-3">
-                <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#f0c487]">
+              <div className="rounded-xl border border-[var(--sp-warning-line)]/30 bg-[#e0912a]/10 p-3">
+                <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--sp-warning-ink)]">
                   Simulated position
                 </p>
-                <p className="mt-1.5 text-[12px] leading-relaxed text-[#f3d9b4]">{selected.note}</p>
+                <p className="mt-1.5 text-[12px] leading-relaxed text-[var(--sp-warning-ink)]">{selected.note}</p>
               </div>
-              <p className="mt-3 flex items-start gap-2 text-[10.5px] leading-relaxed text-[#b98b8b]">
+              <p className="mt-3 flex items-start gap-2 text-[10.5px] leading-relaxed text-[var(--sp-subtle)]">
                 <ShieldCheckIcon className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                 Equipment locations are simulated for this prototype. Confirm with airport signage or
                 a marshal before relying on them.

@@ -5,6 +5,95 @@
   --font-display: var(--font-barlow), "Arial Narrow", "Oswald", sans-serif;
 }
 
+/* Light theme is the default: the tokens below are applied on a bare <html>.
+   The original dark palette lives under .theme-dark, which the Settings sheet
+   toggles on the document element. */
+:root {
+  color-scheme: light;
+
+  --sp-bg: #f7f2ed;
+  --sp-bg-deep: #efe5dd;
+  --sp-surface: #ffffff;
+  --sp-surface-2: #faf4ee;
+  --sp-tint: #f3ebe4;
+  --sp-line: #e3d6cc;
+  --sp-line-strong: #cdb9ac;
+  --sp-track: #ded0c5;
+  --sp-knob: #ffffff;
+
+  --sp-ink: #241010;
+  --sp-body: #4b2b31;
+  --sp-muted: #75575c;
+  --sp-subtle: #8b6d72;
+
+  --sp-brand: #a5121e;
+  --sp-brand-strong: #8a0d17;
+  --sp-brand-ink: #ab1120;
+  --sp-brand-soft-ink: #c05a63;
+  --sp-brand-fill: #d31b26;
+  --sp-brand-line: #dfa9ad;
+  --sp-brand-line-strong: #cf1a25;
+  --sp-on-brand: #ffffff;
+  --sp-on-chip: #5a2329;
+  --sp-chip: #f3ebe5;
+
+  --sp-scrim: rgba(0, 0, 0, 0.45);
+  --sp-scrim-deep: #220409;
+
+  --sp-success-fill: #1f8a55;
+  --sp-success-line: #7cbf9f;
+  --sp-success-ink: #1a6f47;
+
+  --sp-warning-fill: #a8760a;
+  --sp-warning-line: #c9a04a;
+  --sp-warning-ink: #7d5a06;
+
+  --sp-orange-fill: #bf5a2a;
+}
+
+.theme-dark {
+  color-scheme: dark;
+
+  --sp-bg: #120307;
+  --sp-bg-deep: #160307;
+  --sp-surface: #2b060c;
+  --sp-surface-2: #3f0b12;
+  --sp-tint: #260a10;
+  --sp-line: rgba(255, 255, 255, 0.1);
+  --sp-line-strong: rgba(255, 255, 255, 0.18);
+  --sp-track: rgba(255, 255, 255, 0.2);
+  --sp-knob: #ffffff;
+
+  --sp-ink: #ffe4e4;
+  --sp-body: #e6c0c0;
+  --sp-muted: #d3a8a8;
+  --sp-subtle: #b98b8b;
+
+  --sp-brand: #a5121e;
+  --sp-brand-strong: #bf1420;
+  --sp-brand-ink: #ff8b8b;
+  --sp-brand-soft-ink: #ffb3b3;
+  --sp-brand-fill: #ff3b45;
+  --sp-brand-line: #ff6b6b;
+  --sp-brand-line-strong: #ff3b45;
+  --sp-on-brand: #ffffff;
+  --sp-on-chip: #7a1d24;
+  --sp-chip: #e8dcdc;
+
+  --sp-scrim: rgba(0, 0, 0, 0.6);
+  --sp-scrim-deep: #220409;
+
+  --sp-success-fill: #43c288;
+  --sp-success-line: #63d8a1;
+  --sp-success-ink: #a9f0cc;
+
+  --sp-warning-fill: #f0b429;
+  --sp-warning-line: #f0b429;
+  --sp-warning-ink: #ffd97a;
+
+  --sp-orange-fill: #ff8b5e;
+}
+
 @layer base {
   html {
     -webkit-tap-highlight-color: transparent;
@@ -20,8 +109,8 @@
     font-size: 18px;
   }
   body {
-    background: #120307;
-    color: #f6e4e4;
+    background: var(--sp-bg);
+    color: var(--sp-body);
     -webkit-font-smoothing: antialiased;
     overscroll-behavior-y: none;
     scrollbar-width: none;
@@ -31,7 +120,7 @@
     touch-action: manipulation;
   }
   :focus-visible {
-    outline: 2px solid #ff5b63;
+    outline: 2px solid var(--sp-brand-line-strong);
     outline-offset: 2px;
   }
 }
@@ -43,16 +132,59 @@
   }
 }
 
+/* The dark artwork (night photo, embers, fire glow) is part of the dark theme
+   only; the light theme uses the flat cream page behind the app column. */
+html:not(.theme-dark) .app-artwork {
+  display: none;
+}
 
 .header-grad {
-  background-image: linear-gradient(180deg, rgba(94, 13, 24, 0.97) 0%, rgba(62, 8, 16, 0.97) 60%, rgba(44, 5, 11, 0.97) 100%);
+  background-image: linear-gradient(
+    180deg,
+    rgba(255, 252, 249, 0.97) 0%,
+    rgba(249, 242, 236, 0.97) 60%,
+    rgba(243, 233, 225, 0.97) 100%
+  );
   backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+}
+
+.theme-dark .header-grad {
+  background-image: linear-gradient(
+    180deg,
+    rgba(94, 13, 24, 0.97) 0%,
+    rgba(62, 8, 16, 0.97) 60%,
+    rgba(44, 5, 11, 0.97) 100%
+  );
+  border-bottom: 0;
 }
 
 .card {
+  background-image: linear-gradient(180deg, #ffffff, #fdf9f5);
+  border: 1px solid var(--sp-line);
+  box-shadow: 0 14px 30px -20px rgba(72, 32, 24, 0.35);
+}
+
+.theme-dark .card {
   background-image: linear-gradient(180deg, rgba(78, 12, 21, 0.9), rgba(42, 6, 12, 0.94));
   border: 1px solid rgba(255, 255, 255, 0.08);
   box-shadow: 0 14px 30px -18px rgba(0, 0, 0, 0.95);
+}
+
+.alert-banner-grad {
+  background-image: linear-gradient(180deg, rgba(255, 241, 240, 0.96), rgba(253, 229, 227, 0.96));
+}
+
+.theme-dark .alert-banner-grad {
+  background-image: linear-gradient(180deg, rgba(120, 10, 20, 0.55), rgba(60, 6, 14, 0.7));
+}
+
+.sos-panel-grad {
+  background-image: linear-gradient(180deg, #ffffff, #f8efe8);
+}
+
+.theme-dark .sos-panel-grad {
+  background-image: linear-gradient(180deg, #4b0810, #25050a);
 }
 
 .tile {
@@ -72,6 +204,11 @@
 }
 
 .fab-ring {
+  background: radial-gradient(circle at 50% 35%, #ffffff, #e3d3c8 70%);
+  box-shadow: 0 12px 26px rgba(72, 32, 24, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+
+.theme-dark .fab-ring {
   background: radial-gradient(circle at 50% 35%, #3a3134, #0d0507 70%);
   box-shadow: 0 12px 26px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.16);
 }

@@ -9,7 +9,8 @@ import {
   ChevronRight,
   ClipboardIcon,
   LogoutIcon,
-  MapPinIcon,
+    MapPinIcon,
+  MoonIcon,
   ShieldCheckIcon,
   AlertTriangle,
 } from "@/components/icons";
@@ -33,22 +34,22 @@ function Toggle({
       onClick={onChange}
       role="switch"
       aria-checked={checked}
-      className="flex w-full items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.04] p-3.5 text-left active:scale-[.99]"
+      className="flex w-full items-center gap-3 rounded-2xl border border-[var(--sp-line)] bg-[var(--sp-tint)] p-3.5 text-left active:scale-[.99]"
     >
-      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#e8dcdc] text-[#a5121e]">
+      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[var(--sp-chip)] text-[var(--sp-brand)]">
         {icon}
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block text-sm font-semibold text-[#ffe4e4]">{label}</span>
-        <span className="block text-[11px] leading-snug text-[#d3a8a8]">{description}</span>
+        <span className="block text-sm font-semibold text-[var(--sp-ink)]">{label}</span>
+        <span className="block text-[11px] leading-snug text-[var(--sp-muted)]">{description}</span>
       </span>
       <span
         className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${
-          checked ? "bg-[#e01d2a]" : "bg-white/20"
+          checked ? "bg-[var(--sp-brand-fill)]" : "bg-[var(--sp-track)]"
         }`}
       >
         <span
-          className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform ${
+          className={`absolute top-0.5 h-5 w-5 rounded-full bg-[var(--sp-knob)] shadow transition-transform ${
             checked ? "translate-x-[22px]" : "translate-x-0.5"
           }`}
         />
@@ -58,7 +59,7 @@ function Toggle({
 }
 
 export default function SettingsSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const { settings, toggleSetting, role, setRole, resetDemoData } = useApp();
+  const { settings, toggleSetting, theme, toggleTheme, role, setRole, resetDemoData } = useApp();
   const [confirmReset, setConfirmReset] = useState(false);
 
   return (
@@ -78,10 +79,17 @@ export default function SettingsSheet({ open, onClose }: { open: boolean; onClos
           onChange={() => toggleSetting("largeText")}
           icon={<ShieldCheckIcon className="h-5 w-5" />}
         />
+        <Toggle
+          label="Dark theme"
+          description="Switch to the low-light control-room palette. Light is the default."
+          checked={theme === "dark"}
+          onChange={toggleTheme}
+          icon={<MoonIcon className="h-5 w-5" />}
+        />
       </div>
 
       <div className="mt-5">
-        <p className="text-[10.5px] font-semibold uppercase tracking-[0.12em] text-[#d3a8a8]">
+        <p className="text-[10.5px] font-semibold uppercase tracking-[0.12em] text-[var(--sp-muted)]">
           View as
         </p>
         <div className="mt-2 grid grid-cols-2 gap-1.5">
@@ -100,8 +108,8 @@ export default function SettingsSheet({ open, onClose }: { open: boolean; onClos
                 onClick={() => setRole(item.id)}
                 className={`rounded-xl border px-2.5 py-2.5 text-left text-[11.5px] font-semibold transition ${
                   active
-                    ? "border-[#ff5b63]/60 bg-[#ff3b45]/15 text-[#ffe0d0]"
-                    : "border-white/10 bg-white/[0.03] text-[#e0b8b8]"
+                    ? "border-[var(--sp-brand-line-strong)]/60 bg-[var(--sp-brand-fill)]/15 text-[var(--sp-ink)]"
+                    : "border-[var(--sp-line)] bg-[var(--sp-tint)] text-[var(--sp-muted)]"
                 }`}
               >
                 {item.label}
@@ -109,49 +117,49 @@ export default function SettingsSheet({ open, onClose }: { open: boolean; onClos
             );
           })}
         </div>
-        <p className="mt-1.5 text-[10.5px] leading-relaxed text-[#b98b8b]">
+        <p className="mt-1.5 text-[10.5px] leading-relaxed text-[var(--sp-subtle)]">
           The paper defines three roles: passenger or tourist, authorized alert administrator, and
           designated assistance recipient. The recipient is your saved emergency contact.
         </p>
         <Link
           href="/admin/alerts"
           onClick={onClose}
-          className="mt-2 flex items-center justify-between gap-2 rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-2.5 text-[12px] font-semibold text-[#ffe4e4]"
+          className="mt-2 flex items-center justify-between gap-2 rounded-xl border border-[var(--sp-line)] bg-[var(--sp-tint)] px-3.5 py-2.5 text-[12px] font-semibold text-[var(--sp-ink)]"
         >
           <span className="flex items-center gap-2">
-            <ClipboardIcon className="h-4 w-4 text-[#ff9c9c]" /> Alert administrator console
+            <ClipboardIcon className="h-4 w-4 text-[var(--sp-brand-ink)]" /> Alert administrator console
           </span>
-          <ChevronRight className="h-3.5 w-3.5 text-[#e6c0c0]" />
+          <ChevronRight className="h-3.5 w-3.5 text-[var(--sp-body)]" />
         </Link>
         <Link
           href="/alerts"
           onClick={onClose}
-          className="mt-1.5 flex items-center justify-between gap-2 rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-2.5 text-[12px] font-semibold text-[#ffe4e4]"
+          className="mt-1.5 flex items-center justify-between gap-2 rounded-xl border border-[var(--sp-line)] bg-[var(--sp-tint)] px-3.5 py-2.5 text-[12px] font-semibold text-[var(--sp-ink)]"
         >
           <span className="flex items-center gap-2">
-            <BellIcon className="h-4 w-4 text-[#ff9c9c]" /> Passenger alert list
+            <BellIcon className="h-4 w-4 text-[var(--sp-brand-ink)]" /> Passenger alert list
           </span>
-          <ChevronRight className="h-3.5 w-3.5 text-[#e6c0c0]" />
+          <ChevronRight className="h-3.5 w-3.5 text-[var(--sp-body)]" />
         </Link>
       </div>
 
-      <div className="mt-5 rounded-2xl border border-white/10 bg-white/[0.04] p-4">
-        <div className="flex items-center gap-2 text-[#ffd9d9]">
+      <div className="mt-5 rounded-2xl border border-[var(--sp-line)] bg-[var(--sp-tint)] p-4">
+        <div className="flex items-center gap-2 text-[var(--sp-ink)]">
           <MapPinIcon className="h-4 w-4" />
           <span className="text-sm font-semibold">Offline safety content</span>
         </div>
-        <p className="mt-1.5 text-xs leading-relaxed text-[#d3a8a8]">
+        <p className="mt-1.5 text-xs leading-relaxed text-[var(--sp-muted)]">
           The Emergency Map, Evacuation steps, Navigate directory and Alert list are cached after the
           first visit, so the floor plans stay available when the terminal network is down.
         </p>
       </div>
 
-      <div className="mt-2.5 rounded-2xl border border-white/10 bg-white/[0.04] p-4">
-        <div className="flex items-center gap-2 text-[#ffd9d9]">
+      <div className="mt-2.5 rounded-2xl border border-[var(--sp-line)] bg-[var(--sp-tint)] p-4">
+        <div className="flex items-center gap-2 text-[var(--sp-ink)]">
           <AlertTriangle className="h-4 w-4" />
           <span className="text-sm font-semibold">Prototype scope</span>
         </div>
-        <p className="mt-1.5 text-xs leading-relaxed text-[#d3a8a8]">
+        <p className="mt-1.5 text-xs leading-relaxed text-[var(--sp-muted)]">
           Simulated environment only. The app is not connected to airport alarms, emergency dispatch,
           live flight data or indoor positioning, and no real emergency is triggered from it. All maps,
           alerts and hotlines are fictional placeholders that must be validated by airport management
@@ -159,12 +167,12 @@ export default function SettingsSheet({ open, onClose }: { open: boolean; onClos
         </p>
       </div>
 
-      <div className="mt-2.5 rounded-2xl border border-white/10 bg-white/[0.04] p-4">
-        <div className="flex items-center gap-2 text-[#ffd9d9]">
+      <div className="mt-2.5 rounded-2xl border border-[var(--sp-line)] bg-[var(--sp-tint)] p-4">
+        <div className="flex items-center gap-2 text-[var(--sp-ink)]">
           <ShieldCheckIcon className="h-4 w-4" />
           <span className="text-sm font-semibold">Your data</span>
         </div>
-        <p className="mt-1.5 text-xs leading-relaxed text-[#d3a8a8]">
+        <p className="mt-1.5 text-xs leading-relaxed text-[var(--sp-muted)]">
           Consistent with RA 10173 (Data Privacy Act), only what you type into an SOS request is kept,
           and only in this browser session — name, contact and profile details come from the mock
           profile. Location is simulated, never read from the device. Nothing is uploaded, and
@@ -180,14 +188,14 @@ export default function SettingsSheet({ open, onClose }: { open: boolean; onClos
             resetDemoData();
             setConfirmReset(false);
           }}
-          className="mt-2.5 flex h-9 w-full items-center justify-center gap-2 rounded-xl border border-[#ff6b6b]/40 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#ffb3b3]"
+          className="mt-2.5 flex h-9 w-full items-center justify-center gap-2 rounded-xl border border-[var(--sp-brand-line)]/40 text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--sp-brand-ink)]"
         >
           <LogoutIcon className="h-3.5 w-3.5" />
           {confirmReset ? "Tap again to confirm reset" : "Reset demo data"}
         </button>
       </div>
 
-      <p className="mt-5 text-center text-[11px] leading-relaxed text-[#b98b8b]">
+      <p className="mt-5 text-center text-[11px] leading-relaxed text-[var(--sp-subtle)]">
         SafePass v1.0 · Passenger safety companion
         <br />
         Demo build — hotlines are fictional and nothing here dials a real emergency service.

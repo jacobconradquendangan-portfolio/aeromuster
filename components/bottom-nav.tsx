@@ -22,7 +22,7 @@ export default function BottomNav() {
     <>
       <nav
         aria-label="Main navigation"
-        className="fixed bottom-0 left-1/2 z-40 w-full max-w-[440px] -translate-x-1/2 border-t border-[#ff3b45]/25 bg-[#240509]/95 px-1 pb-[calc(env(safe-area-inset-bottom)+6px)] pt-2 backdrop-blur-md"
+        className="fixed bottom-0 left-1/2 z-40 w-full max-w-[440px] -translate-x-1/2 border-t border-[var(--sp-brand-line-strong)]/25 bg-[var(--sp-bg)]/95 px-1 pb-[calc(env(safe-area-inset-bottom)+6px)] pt-2 backdrop-blur-md"
       >
         <div className="grid grid-cols-5 items-end">
           {links.map((item, index) => {
@@ -33,11 +33,11 @@ export default function BottomNav() {
                     type="button"
                     onClick={() => openSos()}
                     aria-label="Send an emergency assistance request"
-                    className="fab-ring absolute -top-[52px] left-1/2 grid h-[76px] w-[76px] -translate-x-1/2 place-items-center rounded-full border border-white/15 active:scale-95"
+                    className="fab-ring absolute -top-[52px] left-1/2 grid h-[76px] w-[76px] -translate-x-1/2 place-items-center rounded-full border border-[var(--sp-line-strong)] active:scale-95"
                   >
-                    <span className="absolute inset-0 animate-[sos-pulse_2.6s_ease-out_infinite] rounded-full bg-[#ff2a36]/40" />
+                    <span className="absolute inset-0 animate-[sos-pulse_2.6s_ease-out_infinite] rounded-full bg-[var(--sp-brand-fill)]/40" />
                     <span className="fab-glow relative grid h-[58px] w-[58px] place-items-center rounded-full">
-                      <AlertTriangle className="h-8 w-8 text-[#fff0ee]" />
+                      <AlertTriangle className="h-8 w-8 text-[var(--sp-ink)]" />
                     </span>
                   </button>
                 </div>
@@ -52,13 +52,13 @@ export default function BottomNav() {
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={`relative flex flex-col items-center gap-1 rounded-xl pb-1 pt-1.5 transition-colors ${
-                  active ? "text-[#ff3f47]" : "text-[#ffdada]"
+                  active ? "text-[var(--sp-brand-ink)]" : "text-[var(--sp-body)]"
                 }`}
               >
                 <span className="relative">
                   <Icon className="h-[26px] w-[26px]" />
                   {item.href === "/notifications" && unread > 0 && (
-                    <span className="absolute -right-1.5 -top-1 grid h-[15px] min-w-[15px] place-items-center rounded-full bg-[#ff3b45] px-1 text-[9px] font-bold leading-none text-white ring-2 ring-[#240509]">
+                    <span className="absolute -right-1.5 -top-1 grid h-[15px] min-w-[15px] place-items-center rounded-full bg-[var(--sp-brand-fill)] px-1 text-[9px] font-bold leading-none text-[var(--sp-on-brand)] ring-2 ring-[var(--sp-bg)]">
                       {unread}
                     </span>
                   )}
@@ -67,7 +67,7 @@ export default function BottomNav() {
                   {item.label}
                 </span>
                 {active && index !== 0 && (
-                  <span className="absolute -top-px h-[2px] w-8 rounded-full bg-[#ff3f47]" />
+                  <span className="absolute -top-px h-[2px] w-8 rounded-full bg-[var(--sp-brand-fill)]" />
                 )}
               </Link>
             );

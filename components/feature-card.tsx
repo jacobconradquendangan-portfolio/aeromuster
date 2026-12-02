@@ -19,10 +19,10 @@ export default function FeatureCard({
     >
       <div className="tile grid w-[84px] shrink-0 place-items-center py-3">{icon}</div>
       <div className="flex flex-1 items-center justify-between gap-2 px-4">
-        <span className="font-display text-[21px] font-medium uppercase tracking-[0.12em] text-[#ffd0d0] transition group-hover:text-white">
+        <span className="font-display text-[21px] font-medium uppercase tracking-[0.12em] text-[var(--sp-body)] transition group-hover:text-[var(--sp-on-brand)]">
           {label}
         </span>
-        <ChevronRight className="h-5 w-5 shrink-0 text-[#ffd9d9]" />
+        <ChevronRight className="h-5 w-5 shrink-0 text-[var(--sp-ink)]" />
       </div>
     </Link>
   );

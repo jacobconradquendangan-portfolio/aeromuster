@@ -58,30 +58,30 @@ export default function NavigatePage() {
       <Header title="Navigate" subtitle="Terminal 3 wayfinding" right="settings" />
 
       <div className="space-y-3 px-4 pt-4">
-        <div className="rounded-2xl border border-[#43c288]/30 bg-[#43c288]/10 p-3.5">
-          <p className="flex items-center gap-2 font-display text-sm uppercase tracking-[0.1em] text-[#c9edd9]">
+        <div className="rounded-2xl border border-[var(--sp-success-line)]/30 bg-[var(--sp-success-fill)]/10 p-3.5">
+          <p className="flex items-center gap-2 font-display text-sm uppercase tracking-[0.1em] text-[var(--sp-success-ink)]">
             <RouteIcon className="h-4 w-4" /> Routine navigation
           </p>
-          <p className="mt-1 text-[11px] leading-relaxed text-[#c9edd9]">
+          <p className="mt-1 text-[11px] leading-relaxed text-[var(--sp-success-ink)]">
             These are walking directions to gates and facilities — <span className="font-semibold">not</span>{" "}
             an evacuation route. In an emergency use the red exits on the Emergency Map.
           </p>
           <Link
             href="/map"
-            className="mt-2.5 inline-flex h-9 items-center gap-1.5 rounded-xl bg-[#a5121e] px-3 text-[10.5px] font-semibold uppercase tracking-[0.08em] text-white"
+            className="mt-2.5 inline-flex h-9 items-center gap-1.5 rounded-xl bg-[var(--sp-brand-fill)] px-3 text-[10.5px] font-semibold uppercase tracking-[0.08em] text-[var(--sp-on-brand)]"
           >
             <MapPinIcon className="h-4 w-4" /> Emergency map
           </Link>
         </div>
 
         <div className="relative">
-          <SearchIcon className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#c9a0a0]" />
+          <SearchIcon className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--sp-muted)]" />
           <input
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Search gate, washroom, clinic…"
             aria-label="Search gates and facilities"
-            className="h-11 w-full rounded-xl border border-white/12 bg-[#160307] pl-9 pr-3 text-[13px] text-[#ffe6e6] placeholder:text-[#a97c7c] focus:border-[#ff6b6b]/60 focus:outline-none"
+            className="h-11 w-full rounded-xl border border-[var(--sp-line)] bg-[var(--sp-bg)] pl-9 pr-3 text-[13px] text-[var(--sp-ink)] placeholder:text-[var(--sp-subtle)] focus:border-[var(--sp-brand-line)]/60 focus:outline-none"
           />
         </div>
 
@@ -96,8 +96,8 @@ export default function NavigatePage() {
                 aria-pressed={active}
                 className={`shrink-0 rounded-full border px-3 py-1.5 text-[10.5px] uppercase tracking-[0.06em] ${
                   active
-                    ? "border-[#ff6b6b]/60 bg-[#ff3b45]/15 text-[#ffd0d0]"
-                    : "border-white/12 bg-white/[0.03] text-[#c9a0a0]"
+                    ? "border-[var(--sp-brand-line)]/60 bg-[var(--sp-brand-fill)]/15 text-[var(--sp-body)]"
+                    : "border-[var(--sp-line)] bg-[var(--sp-tint)] text-[var(--sp-muted)]"
                 }`}
               >
                 {item}
@@ -114,35 +114,35 @@ export default function NavigatePage() {
               onClick={() => setSelected(spot)}
               className="card flex w-full items-center gap-3 rounded-2xl p-3.5 text-left active:scale-[.99]"
             >
-              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#e8dcdc] font-display text-[13px] font-bold text-[#7a1d24]">
+              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[var(--sp-chip)] font-display text-[13px] font-bold text-[var(--sp-on-chip)]">
                 {spot.group === "Gates" ? spot.name.replace("Gate ", "") : spot.level.replace("Level ", "L")}
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block truncate font-display text-[17px] uppercase tracking-[0.06em] text-[#ffd9d9]">
+                <span className="block truncate font-display text-[17px] uppercase tracking-[0.06em] text-[var(--sp-ink)]">
                   {spot.name}
                 </span>
-                <span className="block truncate text-[11px] text-[#d8adad]">
+                <span className="block truncate text-[11px] text-[var(--sp-muted)]">
                   {spot.level} · {spot.landmark}
                 </span>
-                <span className="block text-[10px] uppercase tracking-[0.08em] text-[#b98b8b]">
+                <span className="block text-[10px] uppercase tracking-[0.08em] text-[var(--sp-subtle)]">
                   {spot.walk}
                 </span>
               </span>
-              <ChevronRight className="h-4 w-4 shrink-0 text-[#ffd9d9]" />
+              <ChevronRight className="h-4 w-4 shrink-0 text-[var(--sp-ink)]" />
             </button>
           ))}
 
           {spots.length === 0 && (
             <div className="card rounded-2xl p-5 text-center">
-              <AlertTriangle className="mx-auto h-7 w-7 text-[#ff8b8b]" />
-              <p className="mt-2 text-[12.5px] text-[#e6c0c0]">
+              <AlertTriangle className="mx-auto h-7 w-7 text-[var(--sp-brand-ink)]" />
+              <p className="mt-2 text-[12.5px] text-[var(--sp-body)]">
                 No match for “{query}”. Try “gate”, “clinic”, “lost” or “taxi”.
               </p>
             </div>
           )}
         </div>
 
-        <p className="flex items-start gap-2 px-1 text-[10.5px] leading-relaxed text-[#b98b8b]">
+        <p className="flex items-start gap-2 px-1 text-[10.5px] leading-relaxed text-[var(--sp-subtle)]">
           <ShieldCheckIcon className="mt-0.5 h-3.5 w-3.5 shrink-0" />
           Directions use terminal landmarks only — no GPS or indoor positioning. Signage and marshals
           always take precedence.

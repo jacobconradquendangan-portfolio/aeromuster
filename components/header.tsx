@@ -56,11 +56,11 @@ export default function Header({
               />
             )}
             <div className="min-w-0">
-              <p className="truncate font-display text-[19px] font-semibold uppercase leading-none tracking-[0.2em] text-[#ff4a53]">
+              <p className="truncate font-display text-[19px] font-semibold uppercase leading-none tracking-[0.2em] text-[var(--sp-brand-ink)]">
                 {title}
               </p>
               {subtitle && (
-                <p className="mt-1 truncate font-display text-[10px] uppercase tracking-[0.16em] text-[#eababa]">
+                <p className="mt-1 truncate font-display text-[10px] uppercase tracking-[0.16em] text-[var(--sp-body)]">
                   {subtitle}
                 </p>
               )}
@@ -68,12 +68,12 @@ export default function Header({
           </div>
 
           <div className="flex shrink-0 items-center gap-2">
-            {(right === "tools" || right === "settings") && (
+            {(right === "tools" || right === "settings" || right === "avatar") && (
               <button
                 type="button"
                 onClick={() => setSettingsOpen(true)}
                 aria-label="Open settings"
-                className="grid h-9 w-9 place-items-center rounded-full text-[#ff8f8f] transition active:scale-90"
+                className="grid h-9 w-9 place-items-center rounded-full text-[var(--sp-brand-ink)] transition active:scale-90"
               >
                 <GearIcon className="h-[22px] w-[22px]" />
               </button>
@@ -82,14 +82,14 @@ export default function Header({
               <Link
                 href="/profile"
                 aria-label="Open profile"
-                className="h-9 w-9 overflow-hidden rounded-full border border-[#ffb3b3]/40 shadow-[0_0_14px_rgba(255,70,70,0.35)]"
+                className="h-9 w-9 overflow-hidden rounded-full border border-[var(--sp-brand-line)]/40 shadow-[0_0_14px_rgba(255,70,70,0.35)]"
               >
                 <img src="/img/avatar.jpg" alt="Jane Doe" className="h-full w-full object-cover" />
               </Link>
             )}
           </div>
         </div>
-        <div className="h-px bg-gradient-to-r from-transparent via-[#ff3b45]/60 to-transparent" />
+        <div className="h-px bg-gradient-to-r from-transparent via-[var(--sp-brand-fill)]/60 to-transparent" />
       </header>
       <SettingsSheet open={settingsOpen} onClose={() => setSettingsOpen(false)} />
     </>

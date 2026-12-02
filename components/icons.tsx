@@ -57,6 +57,14 @@ export function GearIcon(p: P) {
   );
 }
 
+export function MoonIcon(p: P) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden {...stroke} {...p}>
+      <path d="M20 14.4A8.2 8.2 0 0 1 9.6 4 8.4 8.4 0 1 0 20 14.4Z" />
+    </svg>
+  );
+}
+
 export function ChevronRight(p: P) {
   return (
     <svg viewBox="0 0 24 24" aria-hidden {...stroke} strokeWidth={2.3} {...p}>
