@@ -1185,9 +1185,13 @@ function ChatSheet({
               }
             }}
             aria-expanded={quickPromptsExpanded}
-            className="inline-flex w-[140px] shrink-0 items-center justify-center rounded-full border border-[var(--sp-line-strong)] px-2.5 py-1 text-center text-[10.5px] whitespace-nowrap text-[var(--sp-muted)] active:scale-95"
+            aria-label={quickPromptsExpanded ? "Hide quick actions" : "Show quick actions"}
+            className="inline-flex w-[76px] shrink-0 items-center justify-center rounded-full border border-[var(--sp-line-strong)] px-1.5 py-1 text-center text-[10.5px] whitespace-nowrap text-[var(--sp-muted)] active:scale-95 sm:w-[140px] sm:px-2.5"
           >
-            {quickPromptsExpanded ? "Hide quick actions" : "Show quick actions"}
+            <span className="sm:hidden">{quickPromptsExpanded ? "Hide" : "Show"}</span>
+            <span className="hidden sm:inline">
+              {quickPromptsExpanded ? "Hide quick actions" : "Show quick actions"}
+            </span>
           </button>
           <button
             type="button"
