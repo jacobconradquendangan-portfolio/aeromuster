@@ -4,33 +4,68 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import Sheet from "@/components/sheet";
 import { AlertTriangle, ArrowLeftIcon, PlusIcon, RobotIcon, SendIcon } from "@/components/icons";
-import { emergencyServices, governmentServices } from "@/lib/data";
+import { emergencyServices, governmentServices, navSpots } from "@/lib/data";
 
 type ChatLink = { href: string; label: string };
+
+type ChatSection = { label: string; text: string };
 
 type Message = {
   id: number;
   from: "bot" | "user";
   text: string;
+  sections?: ChatSection[];
   links?: ChatLink[];
   suggestions?: string[];
 };
-
 type Intent = {
   id: string;
   patterns: RegExp[];
   reply: string;
+  sections?: ChatSection[];
   links?: ChatLink[];
   suggestions?: string[];
   followUp?: string;
 };
 
-const quickPrompts = ["Nearest exit", "Medical help", "Where is Gate 7?", "Lost baggage"];
+const quickPrompts = [
+  "All gates",
+  "App features",
+  "Nearest exit",
+  "Where is Gate 7?",
+  "Medical help",
+  "Lost baggage",
+];
 
 const mapLink: ChatLink = { href: "/map", label: "Open map" };
 const evacuationLink: ChatLink = { href: "/evacuation", label: "Evacuation steps" };
 const servicesLink: ChatLink = { href: "/services", label: "Hotlines" };
 const recoveryLink: ChatLink = { href: "/recovery", label: "Recovery plan" };
+const navLink: ChatLink = { href: "/navigate", label: "Find a gate" };
+
+const gateSpots = navSpots.filter((spot) => spot.group === "Gates");
+
+const allGatesPattern = [
+    /\ball (?:the |12 )?gates?\b/,
+  /\b(?:the|all) gates\b/,
+  /\bevery gate\b/,
+  /\b(?:which|what|list|how many)\b[^.?!]*\bgates\b/,
+  /\bgates? (?:list|numbers)\b/,
+  /\bgate list\b/,
+];
+
+/* Built from navSpots so the answer stays in step with the gates on the map. */
+function gateOverview(): string {
+  const levels = [...new Set(gateSpots.map((spot) => spot.level))];
+  const groups = levels.map((level) => {
+    const onLevel = gateSpots.filter((spot) => spot.level === level);
+    const numbers = onLevel.map((spot) => spot.name.replace("Gate ", ""));
+    const wing = onLevel[0]?.landmark.split(",")[0] ?? level;
+    const label = numbers.length > 1 ? "Gates" : "Gate";
+    return `${level} (${wing}): ${label} ${numbers.join(", ")}`;
+  });
+  return `Terminal 3 has ${gateSpots.length} gates. ${groups.join(" · ")}. Every gate is pinned on the Emergency Map, and Navigate gives step-by-step directions to whichever one you pick.`;
+}
 
 const allServices = [...emergencyServices, ...governmentServices];
 
@@ -135,12 +170,52 @@ const intents: Intent[] = [
     suggestions: ["Hotlines", "Where is Gate 7?", "Recovery plan"],
   },
   {
+    id: "features",
+    patterns: [
+      /feature/,
+      /what can (?:this|the) app do/,
+      /what does (?:this|the) app do/,
+      /what (?:can|does) safepass do/,
+      /what(?:'s| is) in (?:this|the) app/,
+      /app (?:features|screens|pages|tabs)/,
+      /(?:all|every|list) (?:the )?(?:screens|pages|tabs)/,
+      /what (?:screens|pages)/,
+      /how (?:do|can) i use (?:this|the) app/,
+    ],
+    reply: "Here's what's inside SafePass.",
+    sections: [
+      { label: "Home", text: "SOS button, live notices and quick actions." },
+      {
+        label: "Explore & Navigate",
+        text: "All 12 gates, check-in, immigration, clinic, Lost & Found and transport — with step-by-step directions.",
+      },
+      {
+        label: "Emergency Map",
+        text: "Levels 1–2 and 3 with exits, extinguishers, hose reels, AEDs and Assembly Area C.",
+      },
+      {
+        label: "Evacuation & Recovery",
+        text: "What to do step by step, plus the earthquake, fire and emergency-situation plans.",
+      },
+      {
+        label: "Alerts & Services",
+        text: "Official-style updates and every emergency hotline in one list.",
+      },
+      {
+        label: "Profile & Settings",
+        text: "Your requests, emergency contact, text size, notifications and dark theme.",
+      },
+    ],
+    links: [mapLink, servicesLink],
+    suggestions: ["All gates", "Nearest exit", "Hotlines"],
+  },
+  {
     id: "gate",
     patterns: [/\bgates?\b/, /terminal/, /concourse/, /\bfloors?\b/, /\blevels?\b/, /where (?:is|are|can i)/, /\bmap\b/, /directions?/, /arrivals/, /departures/],
     reply:
       "Gate 7 is on Level 2, Domestic Departures, at the central concourse. The Emergency Map shows Levels 1–2 and Level 3 with the nearest exits in red — switch floors just under the plan.",
-    links: [mapLink],
-    suggestions: ["Nearest exit", "Hotlines", "Evacuation steps"],
+    links: [mapLink, navLink],
+    suggestions: ["All gates", "Nearest exit", "Hotlines"],
     followUp:
       "Arrivals, Lost & Found and the clinic are all on Level 1; Level 3 holds the international departures hall and the north exits.",
   },
@@ -187,7 +262,7 @@ const intents: Intent[] = [
     id: "app",
     patterns: [/\bapp\b/, /profile/, /notification/, /settings/, /large text/, /offline/, /download/, /language/, /account/, /log ?out/],
     reply:
-      "The Emergency Map, Evacuation steps and hotlines keep working offline once you've opened them. Use the gear icon for text size and notifications, and the Profile screen for your saved emergency contact.",
+      "The Emergency Map, Evacuation steps and hotlines keep working offline once you've opened them. Use the gear icon for text size, notifications and the dark theme, and the Profile screen for your saved emergency contact.",
     links: [mapLink],
     suggestions: ["Nearest exit", "Hotlines", "Where is Gate 7?"],
   },
@@ -203,8 +278,8 @@ const intents: Intent[] = [
     id: "greeting",
     patterns: [/^(?:hi|hello|hey|yo|good (?:morning|afternoon|evening)|kumusta|kamusta)\b/],
     reply:
-      "Hi Jane — I'm the SafePass assistant. I can walk you through an evacuation, point you to gates and facilities, find the right hotline or help after an incident. What do you need?",
-    suggestions: ["Nearest exit", "Medical help", "Where is Gate 7?", "Hotlines"],
+      "Hi Jane — I'm the SafePass assistant. I can list all 12 gates, run through the app's screens, walk you through an evacuation, find the right hotline or help after an incident. What do you need?",
+    suggestions: ["All gates", "App features", "Nearest exit", "Hotlines"],
   },
   {
     id: "thanks",
@@ -224,14 +299,14 @@ const intents: Intent[] = [
     id: "capabilities",
     patterns: [/^help\b/, /what can you do/, /who are you/, /what do you know/],
     reply:
-      "I answer from this app's built-in safety guide: evacuation steps, gates and levels, facilities, hotlines, post-incident recovery and how the SOS alert works. I can't see live flights, CCTV or a real operator — this is a demo build.",
+      "I answer from this app's built-in safety guide: the full list of gates and levels, what each screen of SafePass does, evacuation steps, facilities, hotlines, post-incident recovery and how the SOS alert works. I can't see live flights, CCTV or a real operator — this is a demo build.",
     suggestions: ["Nearest exit", "Medical help", "Hotlines", "Are these numbers real?"],
   },
 ];
 
 const fallback: Omit<Intent, "id" | "patterns"> = {
   reply:
-    "I don't have that in the offline guide. I can help with evacuations, exits, gates, medical help, lost items, hotlines, flight disruptions, accessibility and the SOS alert — or open the Emergency Map for the nearest way out.",
+    "I don't have that in the offline guide. I can list all 12 gates, explain what each screen of the app does, and help with evacuations, exits, medical help, lost items, hotlines, flight disruptions, accessibility and the SOS alert — or open the Emergency Map for the nearest way out.",
   links: [mapLink, servicesLink],
   suggestions: ["Nearest exit", "Medical help", "Hotlines", "Where is Gate 7?"],
 };
@@ -253,7 +328,7 @@ function initialMessage(): Message {
   return {
     id: 0,
     from: "bot",
-    text: "Hi Jane, I'm the SafePass assistant. Ask me about exits, gates, hotlines or what to do during an emergency.",
+    text: "Hi Jane, I'm the SafePass assistant. Ask me about all the gates, what this app can do, exits, hotlines or what to do during an emergency.",
   };
 }
 
@@ -325,6 +400,26 @@ function ChatSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
       return { reply: lastIntent.current.followUp, links: lastIntent.current.links };
     }
 
+    const gateNumber = input.match(/\bgates?\s*(?:number\s*)?(\d{1,2})\b/);
+    const gate = gateNumber
+      ? gateSpots.find((spot) => spot.id === `gate-${gateNumber[1]}`)
+      : undefined;
+    if (gate) {
+      return {
+        reply: `${gate.name} is in the ${gate.landmark} — ${gate.walk}. ${gate.directions[1] ?? gate.directions[0]}`,
+        links: [navLink, mapLink],
+        suggestions: ["All gates", "Nearest exit", "Hotlines"],
+      };
+    }
+
+    if (allGatesPattern.some((pattern) => pattern.test(input))) {
+      return {
+        reply: gateOverview(),
+        links: [mapLink, navLink],
+        suggestions: ["Where is Gate 7?", "Nearest exit", "Hotlines"],
+      };
+    }
+
     const intent = pickIntent(input);
     lastIntent.current = intent;
     return intent ?? fallback;
@@ -347,6 +442,7 @@ function ChatSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
           id: nextId.current++,
           from: "bot",
           text: result.reply,
+          sections: result.sections,
           links: result.links,
           suggestions: result.suggestions,
         },
@@ -409,6 +505,23 @@ function ChatSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
                 }`}
               >
                 {message.text}
+                {message.from === "bot" && (message.sections?.length ?? 0) > 0 && (
+                  <ul className="mt-2 space-y-1.5">
+                    {message.sections?.map((section) => (
+                      <li
+                        key={section.label}
+                        className="rounded-xl border border-[var(--sp-line)] bg-[var(--sp-bg)]/70 px-2.5 py-2"
+                      >
+                        <span className="block text-[9.5px] font-semibold uppercase tracking-[0.1em] text-[var(--sp-brand-ink)]">
+                          {section.label}
+                        </span>
+                        <span className="mt-0.5 block text-[12px] leading-snug text-[var(--sp-body)]">
+                          {section.text}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
                 {message.from === "bot" &&
                   ((message.links?.length ?? 0) > 0 || suggestions.length > 0) && (
                     <div className="mt-2 flex flex-wrap gap-1.5">
