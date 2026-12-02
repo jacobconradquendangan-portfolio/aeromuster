@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import Header from "@/components/header";
@@ -25,8 +26,13 @@ const severityStyle: Record<AlertSeverity, string> = {
 export default function AlertDetailPage() {
   const params = useParams<{ id: string }>();
   const id = Array.isArray(params.id) ? params.id[0] : params.id;
-  const { alerts, acknowledgeAlert, alertStateReady } = useApp();
+  const { alerts, acknowledgeAlert, alertStateReady, markNoticeRead } = useApp();
   const alert = alerts.find((item) => item.id === id);
+  const alertId = alert?.id;
+
+  useEffect(() => {
+    if (alertStateReady && alertId) markNoticeRead(`n-${alertId}`);
+  }, [alertStateReady, alertId, markNoticeRead]);
 
   if (!alertStateReady) {
     return (

@@ -6,7 +6,6 @@ import {
   CheckIcon,
   ClipboardIcon,
   MegaphoneIcon,
-  SendIcon,
   ShieldCheckIcon,
 } from "@/components/icons";
 import { useApp } from "@/lib/app-context";
@@ -16,6 +15,7 @@ import {
   type AirportAlert,
   type AlertKind,
   type AlertSeverity,
+  type Notice,
 } from "@/lib/data";
 
 const severityTone: Record<AlertSeverity, string> = {
@@ -25,10 +25,19 @@ const severityTone: Record<AlertSeverity, string> = {
   info: "border-[var(--sp-line-strong)] bg-[var(--sp-tint)] text-[var(--sp-body)]",
 };
 
+const notificationCategoryTone: Record<Notice["category"], string> = {
+  Emergency: "border-[var(--sp-brand-line-strong)]/60 bg-[var(--sp-brand-fill)]/15 text-[var(--sp-brand-ink)]",
+  Advisory: "border-[var(--sp-warning-line)]/50 bg-[var(--sp-orange-fill)]/12 text-[var(--sp-warning-ink)]",
+  Notice: "border-[var(--sp-line-strong)] bg-[var(--sp-tint)] text-[var(--sp-body)]",
+};
+
+const notificationCategories: Notice["category"][] = ["Emergency", "Advisory", "Notice"];
+
 export default function AlertConsole() {
   const { alerts, adminLog, publishAlert } = useApp();
   const [kind, setKind] = useState<AlertKind>("drill");
   const [severity, setSeverity] = useState<AlertSeverity>("high");
+  const [notificationCategory, setNotificationCategory] = useState<Notice["category"]>("Emergency");
   const [area, setArea] = useState("Terminal 3 · Level 3");
   const [headline, setHeadline] = useState("");
   const [instructions, setInstructions] = useState("");
@@ -41,10 +50,6 @@ export default function AlertConsole() {
 
   function submit(event: React.FormEvent) {
     event.preventDefault();
-    send("publish");
-  }
-
-  function send(mode: "test" | "publish") {
     if (headline.trim().length < 6) {
       setError("Give the alert a headline of at least 6 characters.");
       return;
@@ -54,15 +59,15 @@ export default function AlertConsole() {
       return;
     }
     setError(null);
-    const isTest = mode === "test" ? true : test;
     const alert = publishAlert({
       kind,
       severity,
+      notificationCategory,
       headline,
       instructions,
       area,
       source,
-      test: isTest,
+      test,
     });
     setPublished(alert);
     setHeadline("");
@@ -139,6 +144,35 @@ export default function AlertConsole() {
           </p>
         </div>
 
+        <div>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--sp-muted)]">
+            Notification category
+          </p>
+          <div className="mt-2 grid grid-cols-3 gap-1.5">
+            {notificationCategories.map((category) => {
+              const active = category === notificationCategory;
+              return (
+                <button
+                  key={category}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setNotificationCategory(category)}
+                  className={`rounded-xl border px-1.5 py-2 text-[10px] font-semibold uppercase tracking-[0.05em] transition ${
+                    active
+                      ? notificationCategoryTone[category]
+                      : "border-[var(--sp-line)] bg-[var(--sp-tint)] text-[var(--sp-muted)]"
+                  }`}
+                >
+                  {category}
+                </button>
+              );
+            })}
+          </div>
+          <p className="mt-1.5 text-[10.5px] leading-relaxed text-[var(--sp-subtle)]">
+            Shown in Notifications; severity indicates urgency.
+          </p>
+        </div>
+
         <label className="block">
           <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--sp-muted)]">
             Affected area
@@ -201,7 +235,7 @@ export default function AlertConsole() {
           <span className="min-w-0 flex-1">
             <span className="block text-[12.5px] font-semibold text-[var(--sp-ink)]">Test alert</span>
             <span className="block text-[10.5px] leading-snug text-[var(--sp-muted)]">
-              Marks the alert as a drill and shows the test badge to passengers.
+              Marks this alert as a drill and adds a Test badge.
             </span>
           </span>
           <span
@@ -223,23 +257,16 @@ export default function AlertConsole() {
           </p>
         )}
 
-        <div className="grid grid-cols-2 gap-2">
-          <button
-            type="button"
-            onClick={() => send("test")}
-            className="flex h-12 items-center justify-center gap-2 rounded-2xl border border-[var(--sp-warning-line)]/50 bg-[var(--sp-orange-fill)]/12 font-display text-[12.5px] font-semibold uppercase tracking-[0.08em] text-[var(--sp-warning-ink)] active:scale-[.99]"
-          >
-            <SendIcon className="h-4 w-4" /> Send as test
-          </button>
+        <div>
           <button
             type="submit"
-            className="ribbon flex h-12 items-center justify-center gap-2 rounded-2xl font-display text-[12.5px] font-semibold uppercase tracking-[0.08em] text-[var(--sp-on-brand)] active:scale-[.99]"
+            className="ribbon flex h-12 w-full items-center justify-center gap-2 rounded-2xl font-display text-[12.5px] font-semibold uppercase tracking-[0.08em] text-[var(--sp-on-brand)] active:scale-[.99]"
           >
-            <MegaphoneIcon className="h-4 w-4" /> Publish (simulated)
+            <MegaphoneIcon className="h-4 w-4" /> Publish alert
           </button>
         </div>
         <p className="px-1 text-[10px] leading-relaxed text-[var(--sp-subtle)]">
-          Send as test always carries the test badge. Publish respects the Test alert switch above.
+          Turn on Test alert to label this as a drill. Otherwise, it publishes as a standard alert.
         </p>
       </form>
 
@@ -250,7 +277,7 @@ export default function AlertConsole() {
               <MegaphoneIcon className="h-4 w-4" /> Delivery status
             </p>
             <span className="rounded-full border border-[var(--sp-line-strong)] bg-[var(--sp-tint)] px-2 py-0.5 text-[9.5px] uppercase tracking-[0.1em] text-[var(--sp-body)]">
-              {latest.test ? "Test" : "Live"}
+              {latest.test ? "Test" : "Standard"}
             </span>
           </div>
           <p className="mt-1 line-clamp-2 text-[12.5px] font-semibold text-[var(--sp-ink)]">

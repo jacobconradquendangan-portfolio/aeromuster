@@ -103,7 +103,7 @@ The displayed phone numbers are fictional placeholders. A call link may open a d
 
 ### Notifications and alerts
 
-**Notifications** combines sample airport notices, general announcements, and links to active alerts. Notices can be expanded to read their details, and the screen shows unread/read state.
+**Notifications** combines sample airport notices, general announcements, and links to active alerts. Clicking a notice or opening its alert marks that item as read; read notices remain in the list, and the badge counts only unread items.
 
 The **Alerts** list shows sample alerts with type, severity, source, affected area, instructions, and acknowledgement state. An alert detail page provides links to evacuation, the map, routine navigation, and the Recovery Plan. Passengers can acknowledge an alert in the interface.
 
@@ -140,11 +140,11 @@ The alert preference does not subscribe the device to a live notification servic
 
 The console is available at **Alert administrator** from the Profile or Settings area. The demo passcode shown in the interface is **SAFE-DEMO**. This is a demonstration gate only; it is not authentication or a security control.
 
-The console lets a presenter compose an alert by selecting an alert type and severity, entering the affected area, headline, instructions, and issuing authority, and choosing whether it is a test. It validates that the headline and instructions have minimum lengths. The presenter can send as a test or publish within the prototype.
+The console lets a presenter compose an alert by selecting its type, severity, and notification category (Emergency, Advisory, or Notice), then entering the affected area, headline, instructions, and issuing authority. The Test alert switch marks the alert as a drill; one Publish alert button publishes either a test or a standard simulated alert. The console validates minimum headline and instruction lengths.
 
 The dashboard also shows incoming mock SOS calls and assistance requests with their reference, location, routing, and simulated status. Open tabs in the same browser receive new requests and status changes. These requests are not real dispatches and do not persist after all tabs close or the app is reset.
 
-Publishing updates the alert list, Notifications list, unread badge, and activity log in open SafePass tabs in the same browser, whether the alert is a test or a standard publication. The alert, unread/read state, acknowledgement status, and activity log persist in that browser's local storage across refreshes. Delivery counts and acknowledgement figures are simulated. **Nothing is sent to passengers or airport systems.**
+Publishing updates the alert list, Notifications list, unread badge, category label, and activity log in open SafePass tabs in the same browser. Clicking or opening an alert marks only its associated notification read; the notification remains visible, and read state persists across refreshes. Alert, acknowledgement, and activity-log data are also stored in that browser's local storage. Delivery counts and acknowledgement figures are simulated. **Nothing is sent to passengers or airport systems.**
 
 ## 4. SafePass chatbot
 

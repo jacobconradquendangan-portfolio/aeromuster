@@ -40,6 +40,7 @@ export type Theme = "light" | "dark";
 export type NewAlertInput = {
   kind: AlertKind;
   severity: AlertSeverity;
+  notificationCategory: Notice["category"];
   headline: string;
   instructions: string;
   area: string;
@@ -71,7 +72,7 @@ type AdminAlertSyncMessage =
     }
   | { type: "published"; alert: AirportAlert; notice: Notice; logEntry: AdminLogEntry }
   | { type: "acknowledged"; alertId: string }
-  | { type: "read-all" }
+  | { type: "notice-read"; noticeId: string }
   | { type: "reset" };
 type PersistedAlertState = {
   version: 1;
@@ -176,10 +177,12 @@ function parseAdminAlertSyncMessage(value: unknown): AdminAlertSyncMessage | nul
 
   if (
     message.type === "snapshot-request" ||
-    message.type === "read-all" ||
     message.type === "reset"
   ) {
     return { type: message.type };
+  }
+  if (message.type === "notice-read" && typeof message.noticeId === "string") {
+    return { type: "notice-read", noticeId: message.noticeId };
   }
   if (
     message.type === "snapshot" &&
@@ -266,7 +269,7 @@ type AppState = {
   unread: number;
   alertStateReady: boolean;
   alertStorageError: string | null;
-  markAllRead: () => void;
+  markNoticeRead: (noticeId: string) => void;
   settings: Settings;
   toggleSetting: (key: keyof Settings) => void;
   theme: Theme;
@@ -504,8 +507,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
         );
         alertsRef.current = nextAlerts;
         setAlerts(nextAlerts);
-      } else if (message.type === "read-all") {
-        const nextNotices = noticesRef.current.map((notice) => ({ ...notice, read: true }));
+      } else if (message.type === "notice-read") {
+        const nextNotices = noticesRef.current.map((notice) =>
+          notice.id === message.noticeId ? { ...notice, read: true } : notice,
+        );
         noticesRef.current = nextNotices;
         setNotices(nextNotices);
       } else {
@@ -532,11 +537,16 @@ export function AppProvider({ children }: { children: ReactNode }) {
     [],
   );
 
-  const markAllRead = useCallback(() => {
-    const updated = noticesRef.current.map((notice) => ({ ...notice, read: true }));
+  const markNoticeRead = useCallback((noticeId: string) => {
+    const notice = noticesRef.current.find((item) => item.id === noticeId);
+    if (!notice || notice.read) return;
+
+    const updated = noticesRef.current.map((item) =>
+      item.id === noticeId ? { ...item, read: true } : item,
+    );
     noticesRef.current = updated;
     setNotices(updated);
-    alertChannel.current?.postMessage({ type: "read-all" });
+    alertChannel.current?.postMessage({ type: "notice-read", noticeId });
   }, []);
 
   const toggleSetting = useCallback((key: keyof Settings) => {
@@ -602,7 +612,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       title: alert.headline,
       body: alert.instructions,
       time: "Just now",
-      category: alert.severity === "info" ? "Notice" : "Emergency",
+      category: input.notificationCategory,
       read: false,
     };
 
@@ -718,7 +728,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       unread,
       alertStateReady,
       alertStorageError: alertStorageErrorMessage,
-      markAllRead,
+      markNoticeRead,
       settings,
       toggleSetting,
       theme,
@@ -748,7 +758,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       unread,
       alertStateReady,
       alertStorageErrorMessage,
-      markAllRead,
+      markNoticeRead,
       settings,
       toggleSetting,
       theme,

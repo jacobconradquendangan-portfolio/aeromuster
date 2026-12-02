@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import Header from "@/components/header";
 import { AlertTriangle, ChevronDown, ChevronRight, MegaphoneIcon, ShieldCheckIcon } from "@/components/icons";
@@ -14,14 +14,8 @@ const categoryStyles: Record<string, string> = {
 };
 
 export default function NotificationsPage() {
-  const { notices, markAllRead, unread, alerts, alertStateReady, alertStorageError } = useApp();
+  const { notices, markNoticeRead, unread, alerts, alertStateReady, alertStorageError } = useApp();
   const [expanded, setExpanded] = useState<string | null>("n1");
-
-  useEffect(() => {
-    if (!alertStateReady) return;
-    const timer = setTimeout(markAllRead, 2000);
-    return () => clearTimeout(timer);
-  }, [alertStateReady, markAllRead]);
 
   return (
     <main className="page-rise">
@@ -117,7 +111,10 @@ export default function NotificationsPage() {
               >
                 <button
                   type="button"
-                  onClick={() => setExpanded(isOpen ? null : notice.id)}
+                  onClick={() => {
+                    markNoticeRead(notice.id);
+                    setExpanded(isOpen ? null : notice.id);
+                  }}
                   aria-expanded={isOpen}
                   className="flex w-full items-center gap-3 p-3.5 text-left"
                 >
