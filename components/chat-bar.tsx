@@ -491,8 +491,8 @@ function isExitQuestion(input: string): boolean {
 function exitLevelPrompt(inTagalog: boolean): Omit<Intent, "id" | "patterns"> {
   return {
     reply: inTagalog
-      ? "Anong level ka ngayon? Piliin ang Level 1 or 2 o Level 3. Hindi ko alam ang lokasyon mo hangga't hindi mo sinasabi."
-      : "What level are you on? Choose Level 1 or 2, or Level 3. I don't know your location unless you tell me.",
+      ? "Hindi ko matutukoy ang pinakamalapit na exit dahil hindi ko alam ang lokasyon mo. Anong level ka? Piliin ang Level 1 or 2 o Level 3 para makita ang mga exit na nakamarka sa mapa. Sundin ang mga exit sign at gabay ng airport staff."
+      : "I can't identify the nearest exit without knowing your location. Which level are you on? Choose Level 1 or 2 or Level 3 to see the exits marked on that map. Follow exit signs and airport staff instructions.",
     suggestions: ["Level 1 or 2", "Level 3"],
   };
 }
@@ -512,8 +512,8 @@ function exitAnswer(floorId: FloorId, inTagalog: boolean): Omit<Intent, "id" | "
 
   return {
     reply: inTagalog
-      ? `Sa ${floor.label}, ito ang mga exit na nakamarka sa demo map. Hindi ko matutukoy kung alin ang pinakamalapit nang walang eksaktong lokasyon mo. Sundin ang mga exit sign, airport staff at kasalukuyang announcement.`
-      : `For ${floor.label}, these exits are marked on the demo map. I can't tell which is nearest without your exact location. Follow exit signs, airport staff and current announcements.`,
+      ? `Narito ang mga exit na nakamarka sa demo map para sa ${floor.label}. Hindi ipinapakita ng mapa ang live location mo, kaya hindi ko matutukoy kung alin ang pinakamalapit sa iyo. Sundin ang mga exit sign, airport staff at kasalukuyang announcement.`
+      : `Here are the exits marked on the demo map for ${floor.label}. The map doesn't show your live location, so I can't tell which exit is closest to you. Follow exit signs, airport staff and current announcements.`,
     sections: exits.map((exit) => ({
       label: exit.name,
       text: [exit.nearest, exit.note].filter(Boolean).join(". "),
