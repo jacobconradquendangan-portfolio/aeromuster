@@ -159,7 +159,7 @@ Publishing updates the alert list, Notifications list, unread badge, category la
 
 ### Open and use the assistant
 
-Open the assistant from the **Ask SafePass** bar or robot button on supported screens. Ask a question in natural language, choose a quick prompt, or type a slash command. The first screen offers SOS, evacuation, all gates, app features, app tutorial, nearest exit, medical help, and lost baggage. The **Commands** button opens a grouped command menu; typing `/` also shows command suggestions.
+Open the assistant from the **Ask SafePass** bar or robot button on supported screens. Ask in your own words about SafePass features, screens, maps, settings, or airport safety; choose a quick prompt; or type a slash command. The first screen offers SOS, evacuation, all gates, app features, app tutorial, nearest exit, medical help, and lost baggage. The **Commands** button opens a grouped command menu; typing `/` also shows command suggestions. Answers come from the built-in offline guide, not a live operator or general-purpose AI.
 
 To see the six-step walkthrough in chat, tap **App tutorial**, type `tutorial`, or enter `/tutorial` (also `/tour`). This text walkthrough is separate from the first-visit visual onboarding tour.
 

@@ -375,7 +375,8 @@ const tagalogReplies: Record<string, string> = {
   accessibility: "Humingi ng wheelchair o staff assistance sa information desk o sa airline. Sa emergency, sundin ang gabay ng airport staff.",
   app: "Gumagana offline ang Emergency Map, Evacuation steps at hotline guide kapag nabuksan na. Gamitin ang gear icon para sa text size, notifications at dark theme.",
   mock: "Demo build ito: hindi totoong numero ang hotlines at simulation lang ang SOS. Walang alert o tawag na ipinapadala.",
-  greeting: "Kumusta! Makakatulong ako sa mga gate, evacuation, medical help, hotlines at paggamit ng SafePass. Ano ang kailangan mo?",
+  greeting:
+    "Kumusta! Itanong sa akin ang tungkol sa SafePass—mga feature, screen, mapa, settings o airport safety. Sasagot ako mula sa offline guide, hindi sa live airport data.",
   thanks: "Walang anuman. Nasa isang tap lang ang SOS at Emergency Map kung kailangan mo.",
   bye: "Ingat. Nariyan pa rin ang Emergency Map, Evacuation steps at Services kung kailangan mo.",
   capabilities: "Offline safety guide ito para sa gates, evacuation, pasilidad, hotlines at recovery. Hindi ako nakakakita ng live flights o CCTV at hindi ako real operator.",
@@ -813,7 +814,7 @@ const intents: Intent[] = [
     id: "greeting",
     patterns: [/^(?:hi|hello|hey|yo|good (?:morning|afternoon|evening)|kumusta|kamusta)\b/],
     reply:
-      "I'm the SafePass assistant. I can list all 12 gates, run through the app's screens, walk you through an evacuation, find the right hotline or help after an incident. What do you need?",
+      "I'm the SafePass assistant. Ask me anything about SafePass—its features, screens, maps, settings, or airport safety. I answer from the offline guide, not live airport data.",
     suggestions: ["All gates", "App features", "Nearest exit", "Hotlines"],
   },
   {
@@ -864,7 +865,7 @@ function initialMessage(displayName: string): Message {
   return {
     id: 0,
     from: "bot",
-    text: `${greeting}, I'm the SafePass assistant. Ask a question, tap Commands to browse topics, or type /help to see every slash command.`,
+    text: `${greeting}, I'm the SafePass assistant. Ask me anything about SafePass—its features, screens, maps, settings, or airport safety. I answer from the offline guide, not live airport data.`,
     suggestions: ["/help", "App tutorial"],
   };
 }
@@ -1111,7 +1112,7 @@ function ChatSheet({
             ...intent,
             reply: inTagalog
               ? `${displayName ? `Kumusta, ${displayName}!` : "Kumusta!"} Makakatulong ako sa mga gate, evacuation, medical help, hotlines at paggamit ng SafePass. Ano ang kailangan mo?`
-              : `${displayName ? `Hi ${displayName} —` : "Hello —"} I'm the SafePass assistant. I can list all 12 gates, run through the app's screens, walk you through an evacuation, find the right hotline or help after an incident. What do you need?`,
+              : `${displayName ? `Hi ${displayName} —` : "Hello —"} I'm the SafePass assistant. Ask me anything about SafePass—its features, screens, maps, settings, or airport safety. I answer from the offline guide, not live airport data.`,
           }
         : intent;
     lastIntent.current = response;
@@ -1191,7 +1192,12 @@ function ChatSheet({
   const quickPromptsExpanded = !commandMenuOpen && quickPromptsVisible;
 
   return (
-    <Sheet open={open} onClose={onClose} title="SafePass Assistant" subtitle="Offline safety guide · not a live operator">
+    <Sheet
+      open={open}
+      onClose={onClose}
+      title="SafePass Assistant"
+      subtitle="Ask about SafePass · offline guide, not live support"
+    >
       <div className="flex h-[58dvh] flex-col">
         <div className="mb-2 flex items-center justify-between gap-1">
           <button
@@ -1444,7 +1450,7 @@ function ChatSheet({
             ref={inputRef}
             value={value}
             onChange={(event) => setValue(event.target.value)}
-            placeholder="Ask or type /command…"
+            placeholder="Ask about SafePass or airport safety…"
             aria-label="Message SafePass"
             aria-autocomplete="list"
             aria-controls={commandSuggestions.length > 0 ? "chat-command-suggestions" : undefined}
