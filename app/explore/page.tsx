@@ -14,7 +14,7 @@ export default function ExplorePage() {
 
   return (
     <main className="page-rise">
-      <Header align="center" right="avatar" />
+      <Header subtitle="Airport Emergency Services" right="avatar" />
 
       <div className="space-y-3 px-4 pt-4">
         <ChatBar />

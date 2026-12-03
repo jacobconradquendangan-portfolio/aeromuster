@@ -67,7 +67,7 @@ export default function ProfilePage() {
 
   return (
     <main className="page-rise">
-      <Header align="center" right="settings" />
+      <Header subtitle="Airport Emergency Services" right="settings" />
 
       <div className="space-y-3 px-4 pt-5">
         <div className="card relative overflow-hidden rounded-2xl p-4">

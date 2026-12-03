@@ -19,7 +19,7 @@ export default function NotificationsPage() {
 
   return (
     <main className="page-rise">
-      <Header align="center" right="avatar" />
+      <Header subtitle="Airport Emergency Services" right="avatar" />
 
       <div className="space-y-3 px-4 pt-4">
         <div className="overflow-hidden rounded-2xl border border-[var(--sp-line)] shadow-[0_18px_40px_-22px_rgba(0,0,0,.95)]">
