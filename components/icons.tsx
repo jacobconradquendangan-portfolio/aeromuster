@@ -235,17 +235,37 @@ export function ClipboardIcon(p: P) {
 }
 
 /* ---------- Cream-tile feature glyphs ---------- */
+/* One family: a red rounded tile with cream line art, 3.2px strokes. */
+
+const glyphTile = <rect x="6" y="6" width="52" height="52" rx="16" fill="#bf1420" />;
+const glyphLine = {
+  fill: "none",
+  stroke: "#f5e7e7",
+  strokeWidth: 3.2,
+  strokeLinecap: "round" as const,
+  strokeLinejoin: "round" as const,
+};
+
+export function NavigateGlyph({ className = "h-14 w-14" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 64 64" aria-hidden className={className}>
+      {glyphTile}
+      <path d="M21 45c0-8 4.5-11 11-11s10-2.6 10-9" {...glyphLine} strokeDasharray="0.1 7" />
+      <circle cx="21" cy="45" r="3.6" fill="#f5e7e7" />
+      <circle cx="42" cy="19" r="7" {...glyphLine} />
+      <circle cx="42" cy="19" r="2.2" fill="#f5e7e7" />
+    </svg>
+  );
+}
 
 export function EvacuationGlyph({ className = "h-14 w-14" }: { className?: string }) {
   return (
     <svg viewBox="0 0 64 64" aria-hidden className={className}>
-      <rect x="7" y="7" width="50" height="50" rx="4" fill="none" stroke="#a9121e" strokeWidth="2.4" />
-      <rect x="13" y="13" width="38" height="38" rx="2" fill="#bf1420" />
-      <circle cx="35.5" cy="20.5" r="3.6" fill="#f0e2e2" />
-      <path
-        d="M31 26.5l5.6 1.8 5.9-4.2 2.4 3.1-7.1 5.3-4.8-1.9-3.6 7.1 5.4 5.6 6.6-2.2 1.2 3.6-8.6 2.7-7.8-8.2 2.2-6.4-3.4 4.4-3.2-2.4 5.8-7.9 3.4-.4Z"
-        fill="#f4e8e8"
-      />
+      {glyphTile}
+      <rect x="17" y="15" width="17" height="34" rx="3" {...glyphLine} />
+      <circle cx="26" cy="32" r="1.6" fill="#f5e7e7" />
+      <path d="M40 32h9" {...glyphLine} />
+      <path d="m44.5 26.5 5.5 5.5-5.5 5.5" {...glyphLine} />
     </svg>
   );
 }
@@ -253,13 +273,11 @@ export function EvacuationGlyph({ className = "h-14 w-14" }: { className?: strin
 export function ServicesGlyph({ className = "h-14 w-14" }: { className?: string }) {
   return (
     <svg viewBox="0 0 64 64" aria-hidden className={className}>
-      <circle cx="32" cy="32" r="24" fill="#bf1420" />
-      <path
-        d="M21.5 18.5c3.2 0 4.8 1.4 5.8 5.2l1.3 4.3c.4 1.4-.1 2.7-1.3 3.5l-3 2c2.7 5.3 6.7 9.3 12 12l2-3c.8-1.2 2.1-1.7 3.5-1.3l4.3 1.3c3.8 1 5.2 2.6 5.2 5.8 0 4.6-3.5 7.2-8.4 6.7C30.2 53 14.5 37.3 13.5 24.7 13 19.8 16.9 18.5 21.5 18.5Z"
-        fill="#efe1e1"
-      />
-      <circle cx="45" cy="43" r="8.5" fill="#efe1e1" />
-      <path d="M45 38.5v9M40.5 43h9" stroke="#bf1420" strokeWidth="2.8" strokeLinecap="round" />
+      {glyphTile}
+      <path d="M19 34v-2.5a13 13 0 0 1 26 0V34" {...glyphLine} />
+      <rect x="15" y="32" width="8" height="12" rx="4" fill="#f5e7e7" />
+      <rect x="41" y="32" width="8" height="12" rx="4" fill="#f5e7e7" />
+      <path d="M45 44c0 4-3.4 6-7.4 6H34" {...glyphLine} />
     </svg>
   );
 }
@@ -267,21 +285,9 @@ export function ServicesGlyph({ className = "h-14 w-14" }: { className?: string 
 export function RecoveryGlyph({ className = "h-14 w-14" }: { className?: string }) {
   return (
     <svg viewBox="0 0 64 64" aria-hidden className={className}>
-      <circle
-        cx="32"
-        cy="32"
-        r="23"
-        fill="none"
-        stroke="#bf1420"
-        strokeWidth="2.6"
-        strokeDasharray="4.5 3.2"
-        strokeLinecap="round"
-      />
-      <path d="M32 16.5 46 42.5H18L32 16.5Z" fill="#bf1420" />
-      <path d="M32 26v7.6" stroke="#f2e6e6" strokeWidth="2.9" strokeLinecap="round" />
-      <circle cx="32" cy="38" r="1.9" fill="#f2e6e6" />
-      <path d="M43 45.5c2.6 2.4 4.3 4.6 5.4 7.4" stroke="#bf1420" strokeWidth="2.6" strokeLinecap="round" />
-      <path d="m46.4 49.9 2.2 3.1 3.5-1.2" fill="none" stroke="#bf1420" strokeWidth="2.6" strokeLinecap="round" />
+      {glyphTile}
+      <path d="M32 13.5 45.5 18v10.4c0 8.6-5.6 14.9-13.5 18.1-7.9-3.2-13.5-9.5-13.5-18.1V18L32 13.5Z" {...glyphLine} />
+      <path d="m25.5 31.5 4.8 4.8 8.6-9.4" {...glyphLine} strokeWidth={3.6} />
     </svg>
   );
 }

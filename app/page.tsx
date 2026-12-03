@@ -6,8 +6,8 @@ import FeatureCard from "@/components/feature-card";
 import {
   EvacuationGlyph,
   MapPinIcon,
+  NavigateGlyph,
   RecoveryGlyph,
-  RouteIcon,
   ServicesGlyph,
 } from "@/components/icons";
 
@@ -46,7 +46,7 @@ export default function HomePage() {
           <FeatureCard
             href="/navigate"
             label="Navigate"
-            icon={<RouteIcon className="h-10 w-10 text-[var(--sp-brand)]" />}
+            icon={<NavigateGlyph />}
           />
           <FeatureCard href="/evacuation" label="Evacuation" icon={<EvacuationGlyph />} />
           <FeatureCard href="/services" label="Services" icon={<ServicesGlyph />} />
