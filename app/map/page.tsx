@@ -14,7 +14,14 @@ import ChatBar from "@/components/chat-bar";
 import Sheet from "@/components/sheet";
 import NavSpotSheet from "@/components/nav-spot-sheet";
 import TerminalPlan from "@/components/terminal-plan";
-import { CheckIcon, ChevronDown, LayersIcon, MapPinIcon, ShieldCheckIcon } from "@/components/icons";
+import {
+  AlertTriangle,
+  CheckIcon,
+  ChevronDown,
+  LayersIcon,
+  MapPinIcon,
+  ShieldCheckIcon,
+} from "@/components/icons";
 import {
   mapFloors,
   mapPins,
@@ -251,6 +258,14 @@ export default function MapPage() {
           </div>
         </div>
 
+        <div className="flex items-start gap-2 rounded-xl border border-[var(--sp-warning-line)]/35 bg-[var(--sp-warning-fill)]/10 p-3">
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[var(--sp-warning-ink)]" />
+          <p className="text-[11px] leading-relaxed text-[var(--sp-warning-ink)]">
+            Illustrative map only. This schematic does not show the real airport layout or your live
+            location. Map markers and routes are simulated.
+          </p>
+        </div>
+
         <div className="flex items-center gap-2">
           <button
             type="button"
@@ -319,20 +334,14 @@ export default function MapPage() {
           <div className="flex items-center gap-2">
             <MapPinIcon className="h-4 w-4 text-[var(--sp-brand-ink)]" />
             <p className="font-display text-base uppercase tracking-[0.1em] text-[var(--sp-ink)]">
-              You are here
+              Offline access
             </p>
           </div>
-          <p className="mt-1.5 text-[12px] leading-relaxed text-[var(--sp-muted)]">
-            {floorId === "12"
-              ? "Terminal 1, Level 2 · central concourse, near Gate 7. The nearest emergency stairs are 40 m towards the main hall."
-              : "Your position is on the Level 1 & 2 plan — near Gate 7, central concourse. On Level 3, the nearest exits are the north pier stairwells."}
-          </p>
           <div className="mt-3 flex items-start gap-2 rounded-xl border border-[var(--sp-success-line)]/25 bg-[var(--sp-success-fill)]/10 p-3">
             <ShieldCheckIcon className="mt-0.5 h-4 w-4 shrink-0 text-[var(--sp-success-ink)]" />
             <p className="text-[11px] leading-relaxed text-[var(--sp-success-ink)]">
-              This map is saved on your device and works without a signal. Safety-equipment
-              positions are simulated for this prototype — follow marshals over the app if
-              instructions differ.
+              This map is saved on your device and works without a signal. In an emergency, follow
+              airport signage and marshals.
             </p>
           </div>
         </div>

@@ -59,7 +59,7 @@ The directory includes 12 gates and destinations such as the check-in hall, immi
 
 ### Emergency Map
 
-The map has two selectable plans: **Levels 1 & 2** and **Level 3**. Passengers can zoom and pan the plan, show or hide marker groups, and tap pins for location details. The groups are:
+The map has two selectable plans: **Levels 1 & 2** and **Level 3**. These are illustrative schematics only. They do not represent the real airport layout or show a passenger's live location. Markers and routes are simulated, not official airport guidance. Passengers can zoom and pan the plan, show or hide marker groups, and tap pins for location details. The groups are:
 
 - **Gates**
 - **Fire & first aid** — fire extinguishers, hose reels, and AEDs
