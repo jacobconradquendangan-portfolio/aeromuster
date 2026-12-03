@@ -898,7 +898,7 @@ function initialMessage(displayName: string): ChatTranscriptMessage {
   return {
     id: 0,
     from: "bot",
-    text: `${greeting}, I'm the SafePass assistant. Ask me anything about SafePass—its features, screens, maps, settings, or airport safety. I answer from the offline guide, not live airport data.`,
+    text: `${greeting}, I'm the SafePass assistant. Ask me anything about SafePass—its features, screens, maps, settings, or airport safety. I can understand some Tagalog. I answer from the offline guide, not live airport data.`,
     suggestions: ["/help", "App tutorial"],
   };
 }
@@ -1179,7 +1179,7 @@ function ChatSheet({
             ...intent,
             reply: inTagalog
               ? `${displayName ? `Kumusta, ${displayName}!` : "Kumusta!"} Makakatulong ako sa mga gate, evacuation, medical help, hotlines at paggamit ng SafePass. Ano ang kailangan mo?`
-              : `${displayName ? `Hi ${displayName} —` : "Hello —"} I'm the SafePass assistant. Ask me anything about SafePass—its features, screens, maps, settings, or airport safety. I answer from the offline guide, not live airport data.`,
+              : `${displayName ? `Hi ${displayName} —` : "Hello —"} I'm the SafePass assistant. Ask me anything about SafePass—its features, screens, maps, settings, or airport safety. I can understand some Tagalog. I answer from the offline guide, not live airport data.`,
           }
         : intent;
     lastIntent.current = response;
