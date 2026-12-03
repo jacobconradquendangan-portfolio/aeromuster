@@ -12,7 +12,12 @@ import {
   navSpots,
   type FloorId,
 } from "@/lib/data";
-import { useApp, useChatTranscript, type ChatTranscriptMessage } from "@/lib/app-context";
+import {
+  useApp,
+  useChatTranscript,
+  type ChatLanguage,
+  type ChatTranscriptMessage,
+} from "@/lib/app-context";
 
 type ChatLink = { href: string; label: string };
 
@@ -313,6 +318,23 @@ function gateOverview(inTagalog = false): ChatSection[] {
 const allServices = [...emergencyServices, ...governmentServices];
 const tagalogMarkers =
   /\b(?:ano|paano|saan|nasaan|nasa|sunog|usok|lindol|lumikas|paglikas|tulong|bagahe|pulis|palapag|banyo|pamatay|(?:es|ex)tintor|salamat|kumusta)\b/i;
+
+function requestedChatLanguage(raw: string): ChatLanguage | null {
+  const input = raw.toLowerCase().trim();
+  const languages = input.match(/\b(?:tagalog|filipino|english)\b/g);
+  if (!languages) return null;
+
+  const hasDirective = /\b(?:speak|speaking|talk|talking|respond|reply|answer|use|switch|change|prefer)\b/.test(
+    input,
+  );
+  const standaloneRequest = /^(?:in\s+)?(?:tagalog|filipino|english)(?:[,.]?\s*please)?[.!?]*$/.test(
+    input,
+  );
+  if (!hasDirective && !standaloneRequest) return null;
+
+  return languages[languages.length - 1] === "english" ? "en" : "tl";
+}
+
 const spellingFixes: [RegExp, string][] = [
   [/\bnearst\b/g, "nearest"],
   [/\bmedcal\b|\bmedicle\b/g, "medical"],
@@ -925,7 +947,12 @@ function ChatSheet({
   onClose: () => void;
   displayName: string;
 }) {
-  const { messages: transcript, setMessages: setTranscript } = useChatTranscript();
+  const {
+    messages: transcript,
+    setMessages: setTranscript,
+    language,
+    setLanguage,
+  } = useChatTranscript();
   const messages = useMemo(
     () => (transcript.length > 0 ? transcript : [initialMessage(displayName)]),
     [displayName, transcript],
@@ -965,7 +992,21 @@ function ChatSheet({
   );
 
   function respond(raw: string): Omit<Intent, "id" | "patterns"> {
-    const inTagalog = tagalogMarkers.test(raw);
+    const requestedLanguage = requestedChatLanguage(raw);
+    if (requestedLanguage) {
+      setLanguage(requestedLanguage);
+      lastIntent.current = null;
+      pendingExitLanguage.current = null;
+      return {
+        reply:
+          requestedLanguage === "tl"
+            ? "Sige, sasagot ako sa Tagalog. Ano ang maitutulong ko?"
+            : "Sure, I'll reply in English. What can I help with?",
+        suggestions: ["Nearest exit", "All gates", "Medical help"],
+      };
+    }
+
+    const inTagalog = language === "tl" || tagalogMarkers.test(raw);
     let input = normalizeChatInput(raw);
 
     if (pendingExitLanguage.current) {
@@ -1184,6 +1225,7 @@ function ChatSheet({
     setCommandMenuOpen(false);
     setQuickPromptsVisible(true);
     nextId.current = 1;
+    setLanguage("en");
     setTranscript([initialMessage(displayName)]);
   }
 

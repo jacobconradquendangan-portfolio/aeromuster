@@ -177,7 +177,7 @@ The offline assistant can help with:
 - **Passenger support:** answer common questions about lost baggage, facilities, accessibility, hotlines, flight disruption, and recovery.
 - **Demo clarification and conversation:** explain limitations, respond to greetings and thanks, and offer follow-up suggestions.
 
-Some common Filipino/Taglish phrases are recognized, and selected safety replies are localized. This is limited language support, not a complete translation of every question or screen.
+Some common Filipino/Taglish phrases are recognized, and selected safety replies are localized. Say **speak Tagalog** or **speak English** to set the reply language for this chat; **New chat** resets it to English. This is limited language support, not a complete translation of every question or screen.
 
 ### Slash commands
 

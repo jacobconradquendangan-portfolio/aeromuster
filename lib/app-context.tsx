@@ -47,9 +47,13 @@ export type ChatTranscriptMessage = {
   showCommands?: boolean;
 };
 
+export type ChatLanguage = "en" | "tl";
+
 type ChatTranscriptState = {
   messages: ChatTranscriptMessage[];
   setMessages: Dispatch<SetStateAction<ChatTranscriptMessage[]>>;
+  language: ChatLanguage;
+  setLanguage: Dispatch<SetStateAction<ChatLanguage>>;
 };
 
 export type Theme = "light" | "dark";
@@ -358,6 +362,7 @@ function reference(): string {
 
 export function AppProvider({ children }: { children: ReactNode }) {
   const [chatMessages, setChatMessages] = useState<ChatTranscriptMessage[]>([]);
+  const [chatLanguage, setChatLanguage] = useState<ChatLanguage>("en");
   const [notices, setNotices] = useState<Notice[]>(initialNotices);
   const [settings, setSettings] = useState<Settings>(defaultSettings);
   const [theme, setTheme] = useState<Theme>("light");
@@ -848,8 +853,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
   );
 
   const chatTranscript = useMemo(
-    () => ({ messages: chatMessages, setMessages: setChatMessages }),
-    [chatMessages],
+    () => ({
+      messages: chatMessages,
+      setMessages: setChatMessages,
+      language: chatLanguage,
+      setLanguage: setChatLanguage,
+    }),
+    [chatLanguage, chatMessages],
   );
 
   return (
