@@ -159,6 +159,15 @@ html:not(.theme-dark) .app-artwork {
   border-bottom: 0;
 }
 
+/* Emergency map frame: keep the light palette soft, dark mode keeps its depth. */
+.plan-frame {
+  box-shadow: 0 10px 22px -20px rgba(72, 32, 24, 0.35);
+}
+
+.theme-dark .plan-frame {
+  box-shadow: 0 20px 50px -24px rgba(0, 0, 0, 0.95);
+}
+
 .card {
   background-image: linear-gradient(180deg, #ffffff, #fdf9f5);
   border: 1px solid var(--sp-line);

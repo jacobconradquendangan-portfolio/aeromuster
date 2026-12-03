@@ -34,8 +34,12 @@ Home provides quick access to the SafePass assistant, the current notice banner,
 Explore presents a map of the area around the airport. Tap a pin to view its description and, where available, open related details. Prototype pins include:
 
 - Clark International Airport Terminal 1
+- Check-in hall
+- Baggage claim
 - Airport Rescue and Firefighting (ARFF) station
 - Airport clinic
+- Transport bay (taxi & bus)
+- Car park and rental desks
 - Assembly Area C
 
 Explore also links to terminal navigation, floor plans, and evacuation information.

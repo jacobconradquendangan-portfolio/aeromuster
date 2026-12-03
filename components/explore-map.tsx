@@ -5,8 +5,8 @@ import type { LayerGroup, Map as LeafletMap, Marker } from "leaflet";
 import { exploreSpots } from "@/lib/data";
 import { MapPinIcon } from "@/components/icons";
 
-const CENTER: [number, number] = [15.1872, 120.5508];
-const START_ZOOM = 16;
+const CENTER: [number, number] = [15.1873, 120.54945];
+const START_ZOOM = 17;
 
 const TILE_URL = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
 
@@ -162,7 +162,9 @@ export default function ExploreMap({
 
   return (
     <div className="overflow-hidden rounded-2xl border border-[var(--sp-line)] bg-[var(--sp-chip)] shadow-[0_18px_40px_-22px_rgba(0,0,0,.95)]">
-      <div className="relative">
+      {/* isolate keeps Leaflet's internal z-indexes (panes 400-800) from painting over
+          page overlays such as the settings sheet. */}
+      <div className="relative isolate">
         <div ref={containerRef} className="h-[430px] w-full bg-[var(--sp-tint)]" />
 
         <div className="pointer-events-none absolute left-3 top-3 z-[700] rounded-full border border-[var(--sp-line-strong)] bg-[var(--sp-scrim)] px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--sp-on-brand)] backdrop-blur">

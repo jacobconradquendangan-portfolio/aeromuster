@@ -195,7 +195,7 @@ export default function MapPage() {
       <div className="space-y-3 px-4 pt-4">
         <ChatBar />
 
-        <div className="relative overflow-hidden rounded-2xl border border-[var(--sp-line)] bg-[var(--sp-chip)] shadow-[0_20px_50px_-24px_rgba(0,0,0,.95)]">
+        <div className="plan-frame relative overflow-hidden rounded-2xl border border-[var(--sp-line)] bg-[var(--sp-chip)]">
           <div
             ref={scrollerRef}
             onPointerDown={onPointerDown}

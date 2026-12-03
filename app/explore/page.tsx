@@ -21,6 +21,10 @@ export default function ExplorePage() {
 
         <ExploreMap selectedId={selectedId} onSelect={setSelectedId} />
 
+        <p className="px-1 text-[10px] leading-snug text-[var(--sp-subtle)]">
+          Pin positions are approximate. All tagged places are shown for demo purposes only.
+        </p>
+
         {selected ? (
           <div className="card animate-[rise_.25s_ease-out] rounded-2xl p-4">
             <div className="flex items-start gap-3">
@@ -56,8 +60,8 @@ export default function ExplorePage() {
         ) : (
           <div className="flex items-center justify-between gap-2 rounded-2xl border border-[var(--sp-line)] bg-[var(--sp-surface)]/80 px-4 py-3">
             <p className="text-[11px] leading-snug text-[var(--sp-muted)]">
-              Tap a pin for terminal, ARFF and clinic details. The base map needs a connection —
-              emergency plans stay offline.
+              Tap a pin for terminal, parking and facility directions. The base map needs a
+              connection — emergency plans stay offline.
             </p>
             <Link
               href="/map"

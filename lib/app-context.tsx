@@ -82,6 +82,7 @@ type PersistedAlertState = {
 };
 
 const alertStateStorageKey = "safepass-alert-state-v1";
+const themeStorageKey = "safepass-theme";
 
 function isSosRequest(value: unknown): value is SosRequest {
   if (!value || typeof value !== "object") return false;
@@ -341,6 +342,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [notices, setNotices] = useState<Notice[]>(initialNotices);
   const [settings, setSettings] = useState<Settings>(defaultSettings);
   const [theme, setTheme] = useState<Theme>("light");
+  const [themeRestored, setThemeRestored] = useState(false);
   const [alerts, setAlerts] = useState<AirportAlert[]>(seededAlerts);
   const [adminLog, setAdminLog] = useState<AdminLogEntry[]>(seededAdminLog);
   const [alertStateReady, setAlertStateReady] = useState(false);
@@ -366,9 +368,29 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, [settings.largeText]);
 
   // Light is the default palette; the dark theme is an opt-in class on <html>.
+  // The choice is kept in localStorage so a reload or hard navigation does not
+  // drop the passenger back into light mode.
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem(themeStorageKey);
+      if (saved === "dark" || saved === "light") setTheme(saved);
+    } catch (error) {
+      console.error("Could not restore the saved theme.", error);
+    } finally {
+      setThemeRestored(true);
+    }
+  }, []);
+
   useEffect(() => {
     document.documentElement.classList.toggle("theme-dark", theme === "dark");
-  }, [theme]);
+    if (!themeRestored) return;
+
+    try {
+      window.localStorage.setItem(themeStorageKey, theme);
+    } catch (error) {
+      console.error("Could not save the theme preference.", error);
+    }
+  }, [theme, themeRestored]);
 
   useEffect(() => {
     try {

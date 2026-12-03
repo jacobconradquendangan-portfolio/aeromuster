@@ -37,9 +37,15 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
+/** Applies the saved palette before first paint so a reload never flashes light mode. */
+const themeInitScript = `try{if(window.localStorage.getItem("safepass-theme")==="dark"){document.documentElement.classList.add("theme-dark")}}catch(e){}`;
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${barlow.variable} ${inter.variable}`}>
+    <html lang="en" className={`${barlow.variable} ${inter.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+      </head>
       <body className="font-sans">
         <AppFrame>{children}</AppFrame>
       </body>
