@@ -23,6 +23,8 @@ The app uses a narrow, mobile-style layout with persistent bottom navigation:
 
 The **settings gear** in the header opens display preferences and prototype controls. Other screens are linked from Home, the chatbot, alert details, or the feature cards.
 
+On first visit, SafePass shows a short onboarding overlay. Its instructions are included in the app and work offline. Select **Skip tour** to dismiss it, or use **Replay app tour** in Settings to open it again.
+
 ## 3. Passenger features
 
 ### Home
@@ -136,6 +138,7 @@ Settings includes demonstration controls for:
 - Larger text
 - Light/dark theme
 - Passenger or alert-administrator view
+- Replaying the onboarding tour
 - Resetting prototype data
 
 The Settings sheet also displays the current SafePass version and a **Data privacy** notice. Profile details and photos stay in IndexedDB on this device. Alerts, notices, and administrator activity are stored in this browser's local storage. SOS requests are session-only. SafePass does not read device location or upload personal data. Resetting demo data restores the sample profile and demo content.

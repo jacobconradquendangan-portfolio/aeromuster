@@ -2,6 +2,7 @@
 
 import { AppProvider } from "@/lib/app-context";
 import BottomNav from "@/components/bottom-nav";
+import OnboardingTour from "@/components/onboarding-tour";
 import ServiceWorker from "@/components/service-worker";
 
 export default function AppFrame({ children }: { children: React.ReactNode }) {
@@ -29,6 +30,7 @@ export default function AppFrame({ children }: { children: React.ReactNode }) {
           <BottomNav />
         </div>
       </div>
+      <OnboardingTour />
       <ServiceWorker />
     </AppProvider>
   );

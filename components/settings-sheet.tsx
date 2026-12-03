@@ -11,12 +11,14 @@ import {
   BellIcon,
   ChevronRight,
   ClipboardIcon,
+  ExploreIcon,
   LogoutIcon,
     MapPinIcon,
   MoonIcon,
   ShieldCheckIcon,
   AlertTriangle,
 } from "@/components/icons";
+import { startOnboardingTour } from "@/components/onboarding-tour";
 
 function Toggle({
   checked,
@@ -99,6 +101,28 @@ export default function SettingsSheet({ open, onClose }: { open: boolean; onClos
           icon={<MoonIcon className="h-5 w-5" />}
         />
       </div>
+
+      <button
+        type="button"
+        onClick={() => {
+          onClose();
+          startOnboardingTour();
+        }}
+        className="mt-3 flex w-full items-center justify-between gap-2 rounded-2xl border border-[var(--sp-line)] bg-[var(--sp-tint)] p-3.5 text-left"
+      >
+        <span className="flex min-w-0 items-center gap-3">
+          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[var(--sp-chip)] text-[var(--sp-brand)]">
+            <ExploreIcon className="h-5 w-5" />
+          </span>
+          <span className="min-w-0">
+            <span className="block text-sm font-semibold text-[var(--sp-ink)]">Replay app tour</span>
+            <span className="block text-[11px] leading-snug text-[var(--sp-muted)]">
+              Review the offline introduction.
+            </span>
+          </span>
+        </span>
+        <ChevronRight className="h-4 w-4 shrink-0 text-[var(--sp-body)]" />
+      </button>
 
       <div className="mt-5">
         <p className="text-[10.5px] font-semibold uppercase tracking-[0.12em] text-[var(--sp-muted)]">

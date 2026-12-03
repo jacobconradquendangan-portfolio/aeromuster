@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { BellIcon, ExploreIcon, HomeIcon, ProfileIcon, AlertTriangle } from "@/components/icons";
+import { dismissOnboardingTour } from "@/components/onboarding-tour";
 import SosOverlay from "@/components/sos-overlay";
 import { useApp } from "@/lib/app-context";
 
@@ -31,7 +32,10 @@ export default function BottomNav() {
                 <div key="sos-slot" className="relative h-full">
                   <button
                     type="button"
-                    onClick={() => openSos()}
+                    onClick={() => {
+                      dismissOnboardingTour();
+                      openSos();
+                    }}
                     aria-label="Send an emergency assistance request"
                     className="fab-ring absolute -top-[52px] left-1/2 grid h-[76px] w-[76px] -translate-x-1/2 place-items-center rounded-full border border-[var(--sp-line-strong)] active:scale-95"
                   >
