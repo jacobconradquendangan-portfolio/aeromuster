@@ -10,7 +10,7 @@ export type Notice = {
 export const initialNotices: Notice[] = [
   {
     id: "n1",
-    title: "Terminal 3 evacuation drill at 14:00",
+    title: "Terminal 1 evacuation drill at 14:00",
     body: "A scheduled evacuation drill will run for 20 minutes. Follow the marshals and the red exit route on the emergency map. This is only a drill.",
     time: "2 min ago",
     category: "Emergency",
@@ -213,10 +213,10 @@ export const seededAlerts: AirportAlert[] = [
     kind: "drill",
     kindLabel: "Drill / test",
     severity: "info",
-    headline: "Scheduled evacuation drill — Terminal 3, 14:00",
+    headline: "Scheduled evacuation drill — Terminal 1, 14:00",
     instructions:
       "Marshals will walk the red exit route for 20 minutes. Stay seated until a marshal reaches your gate, then follow the nearest red exit and gather at Assembly Area C. This is a drill only — no emergency exists and no flights are affected.",
-    area: "Terminal 3 · all levels",
+    area: "Terminal 1 · all levels",
     source: "Airport Emergency Committee",
     issuedAt: "Today · 13:40",
     test: true,
@@ -232,7 +232,7 @@ export const seededAlerts: AirportAlert[] = [
     headline: "Thunderstorm advisory — longer immigration queues",
     instructions:
       "Pampanga is under a thunderstorm advisory until 21:00. Allow an extra 45 minutes for security and immigration, and expect ramp activity to pause during lightning. Check the status boards for gate changes.",
-    area: "Terminal 3 · departures",
+    area: "Terminal 1 · departures",
     source: "CRK Terminal Operations",
     issuedAt: "Today · 11:05",
     test: false,
@@ -286,7 +286,7 @@ export const seededAdminLog: AdminLogEntry[] = [
     at: "Today · 13:38",
     actor: "Airport Emergency Committee",
     action: "Sent test alert",
-    detail: "Evacuation drill notice · Terminal 3",
+    detail: "Evacuation drill notice · Terminal 1",
   },
 ];
 
@@ -374,7 +374,7 @@ export type SosRequest = {
   status: SosStatus;
 };
 
-export const sosDefaultLocation = "Terminal 3 · Level 2 · near Gate 7";
+export const sosDefaultLocation = "Terminal 1 · Level 2 · near Gate 7";
 export const emergencyContactName = "John Doe (brother)";
 
 /* ------------------------------------------------------------------ */
@@ -534,7 +534,7 @@ export const navSpots: NavSpot[] = [
     id: "washrooms",
     name: "Washrooms & baby care",
     group: "Facilities",
-    level: "Levels 1 and 3",
+    level: "Level 1 & 3",
     landmark: "Arrivals hall and the departure concourse",
     walk: "Under 2 min from most gates",
     directions: [
@@ -1618,8 +1618,11 @@ export const recoveryAftermath: Record<RecoveryPlan["id"], RecoveryAftermath> = 
 export type ExploreSpot = {
   id: string;
   label: string;
-  x: number;
-  y: number;
+  /** Approximate map position of the facility; not a survey-grade location. */
+  lat: number;
+  lng: number;
+  /** Which side of the marker dot the label sits on, so neighbouring labels do not collide. */
+  labelSide?: "left" | "right" | "top" | "bottom";
   description: string;
   href?: string;
 };
@@ -1627,32 +1630,36 @@ export type ExploreSpot = {
 export const exploreSpots: ExploreSpot[] = [
   {
     id: "terminal",
-    label: "Terminal 3",
-    x: 52,
-    y: 46,
+    label: "Terminal 1",
+    lat: 15.1874,
+    lng: 120.5503,
+    labelSide: "right",
     description: "Departures on the upper level, arrivals on Level 1. Emergency map and exits available offline.",
     href: "/map",
   },
   {
     id: "arff",
     label: "ARFF station",
-    x: 63,
-    y: 53,
+    lat: 15.1861,
+    lng: 120.5516,
+    labelSide: "bottom",
     description: "Airport rescue and firefighting station. Responds to apron and runway incidents within 3 minutes.",
   },
   {
     id: "clinic",
     label: "Airport clinic",
-    x: 43,
-    y: 58,
-    description: "Walk-in clinic and first aid station next to the public transport bay.",
+    lat: 15.1869,
+    lng: 120.5503,
+    labelSide: "left",
+    description: "Walk-in clinic and first aid station inside the terminal, next to the arrivals hall.",
   },
   {
     id: "assembly",
     label: "Assembly Area C",
-    x: 34,
-    y: 66,
-    description: "Primary evacuation assembly point across from the terminal entrance.",
+    lat: 15.1877,
+    lng: 120.5484,
+    labelSide: "top",
+    description: "Primary evacuation assembly point on the forecourt across from the terminal entrance.",
     href: "/evacuation",
   },
 ];

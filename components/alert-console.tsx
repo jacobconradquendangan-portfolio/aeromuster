@@ -38,7 +38,7 @@ export default function AlertConsole() {
   const [kind, setKind] = useState<AlertKind>("drill");
   const [severity, setSeverity] = useState<AlertSeverity>("high");
   const [notificationCategory, setNotificationCategory] = useState<Notice["category"]>("Emergency");
-  const [area, setArea] = useState("Terminal 3 · Level 3");
+  const [area, setArea] = useState("Terminal 1 · Level 3");
   const [headline, setHeadline] = useState("");
   const [instructions, setInstructions] = useState("");
   const [source, setSource] = useState("CRK Airport Operations");

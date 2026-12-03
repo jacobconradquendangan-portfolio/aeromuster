@@ -324,7 +324,7 @@ export default function MapPage() {
           </div>
           <p className="mt-1.5 text-[12px] leading-relaxed text-[var(--sp-muted)]">
             {floorId === "12"
-              ? "Terminal 3, Level 2 · central concourse, near Gate 7. The nearest emergency stairs are 40 m towards the main hall."
+              ? "Terminal 1, Level 2 · central concourse, near Gate 7. The nearest emergency stairs are 40 m towards the main hall."
               : "Your position is on the Level 1 & 2 plan — near Gate 7, central concourse. On Level 3, the nearest exits are the north pier stairwells."}
           </p>
           <div className="mt-3 flex items-start gap-2 rounded-xl border border-[var(--sp-success-line)]/25 bg-[var(--sp-success-fill)]/10 p-3">

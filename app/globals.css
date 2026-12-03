@@ -282,6 +282,91 @@ html:not(.theme-dark) .app-artwork {
   animation: rise 0.35s ease-out;
 }
 
+/* Explore map: pin pills injected by Leaflet divIcon, plus a guard against
+   Tailwind's image reset shrinking map tiles. */
+.leaflet-container img.leaflet-tile,
+.leaflet-container .leaflet-marker-icon {
+  max-width: none;
+}
+
+/* OpenStreetMap ships only a light basemap, so the dark theme inverts the tiles.
+   Marker pins sit in a separate pane and keep their own colours. */
+.theme-dark .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) brightness(0.85) contrast(0.9) saturate(0.6);
+}
+
+.leaflet-div-icon.sp-pin-wrap {
+  background: transparent;
+  border: 0;
+}
+
+.sp-pin {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--sp-ink);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* The dot marks the exact spot; the label hangs off one side of it. */
+.sp-pin--right {
+  transform: translate(-4.5px, -50%);
+}
+
+.sp-pin--left {
+  flex-direction: row-reverse;
+  transform: translate(calc(-100% + 4.5px), -50%);
+}
+
+.sp-pin--top {
+  flex-direction: column-reverse;
+  gap: 4px;
+  transform: translate(-50%, calc(-100% + 4.5px));
+}
+
+.sp-pin--bottom {
+  flex-direction: column;
+  gap: 4px;
+  transform: translate(-50%, -4.5px);
+}
+
+.sp-pin__dot {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border: 1.5px solid #fff;
+  border-radius: 999px;
+  background: var(--sp-brand-fill);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+}
+
+.sp-pin__label {
+  border: 1px solid var(--sp-line-strong);
+  border-radius: 6px;
+  background: var(--sp-surface);
+  padding: 3px 6px;
+  box-shadow: 0 6px 14px -9px rgba(0, 0, 0, 0.8);
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.sp-pin:hover .sp-pin__label {
+  border-color: var(--sp-brand-line-strong);
+}
+
+.sp-pin.is-active .sp-pin__label {
+  border-color: var(--sp-brand-line-strong);
+  background: var(--sp-brand-fill);
+  color: var(--sp-on-brand);
+}
+
+.sp-pin.is-active .sp-pin__dot {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--sp-brand-fill) 30%, transparent);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

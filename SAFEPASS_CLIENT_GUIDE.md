@@ -9,7 +9,7 @@
 
 SafePass brings passenger wayfinding and emergency information into a mobile-first interface. It provides terminal search and directions, floor-plan browsing, general evacuation guidance, a simulated assistance-request flow, emergency-service contact cards, notices, recovery guidance, and an offline chatbot.
 
-The interface is configured around Clark International Airport and Terminal 3 prototype content. It is designed as a passenger companion—not as a replacement for airport staff, official procedures, or emergency services.
+The interface is configured around Clark International Airport and Terminal 1 prototype content. It is designed as a passenger companion—not as a replacement for airport staff, official procedures, or emergency services.
 
 ## 2. Getting around
 
@@ -33,7 +33,7 @@ Home provides quick access to the SafePass assistant, the current notice banner,
 
 Explore presents a map of the area around the airport. Tap a pin to view its description and, where available, open related details. Prototype pins include:
 
-- Clark International Airport Terminal 3
+- Clark International Airport Terminal 1
 - Airport Rescue and Firefighting (ARFF) station
 - Airport clinic
 - Assembly Area C

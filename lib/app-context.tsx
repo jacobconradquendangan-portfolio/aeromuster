@@ -219,6 +219,29 @@ function parseAdminAlertSyncMessage(value: unknown): AdminAlertSyncMessage | nul
   return null;
 }
 
+// Snapshots saved before the terminal rename still carry the old name; keep restored
+// alerts and notices consistent with the current CRK terminal naming.
+const terminalNameFixes: Array<[from: string, to: string]> = [["Terminal 3", "Terminal 1"]];
+
+function applyTerminalNameFixes<T>(value: T): T {
+  if (typeof value === "string") {
+    let text: string = value;
+    for (const [from, to] of terminalNameFixes) {
+      text = text.split(from).join(to);
+    }
+    return text as T;
+  }
+  if (Array.isArray(value)) {
+    return value.map((item) => applyTerminalNameFixes(item)) as T;
+  }
+  if (value && typeof value === "object") {
+    return Object.fromEntries(
+      Object.entries(value).map(([key, item]) => [key, applyTerminalNameFixes(item)]),
+    ) as T;
+  }
+  return value;
+}
+
 function parsePersistedAlertState(value: string | null): PersistedAlertState | null {
   if (!value) return null;
 
@@ -231,12 +254,12 @@ function parsePersistedAlertState(value: string | null): PersistedAlertState | n
   if (state.version !== 1 || !snapshot || snapshot.type !== "snapshot") {
     throw new Error("Saved alert state has an unsupported version or invalid data.");
   }
-  return {
+  return applyTerminalNameFixes({
     version: 1,
     alerts: snapshot.alerts,
     notices: snapshot.notices,
     adminLog: snapshot.adminLog,
-  };
+  });
 }
 
 function upsertSosRequest(requests: SosRequest[], nextRequest: SosRequest): SosRequest[] {
@@ -592,7 +615,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       severity: input.severity,
       headline: input.headline.trim(),
       instructions: input.instructions.trim(),
-      area: input.area.trim() || "Terminal 3",
+      area: input.area.trim() || "Terminal 1",
       source: input.source.trim() || kind?.defaultSource || "CRK Airport Operations",
       issuedAt: stamp(),
       test: input.test,
@@ -664,7 +687,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         categoryLabel: category.label,
         routedTo: category.routedTo,
         description: input.description.trim(),
-        location: input.location.trim() || "Terminal 3",
+        location: input.location.trim() || "Terminal 1",
         notifyContact: input.notifyContact,
         channel: input.channel,
         createdAt: stamp(),

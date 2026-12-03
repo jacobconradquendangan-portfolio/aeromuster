@@ -2,7 +2,9 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { version as appVersion } from "../package.json";
+import appPackage from "../package.json";
+
+const appVersion: string = appPackage.version;
 import Sheet from "@/components/sheet";
 import { useApp } from "@/lib/app-context";
 import {

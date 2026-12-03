@@ -59,7 +59,7 @@ export default function HomePage() {
             <span className="absolute inset-0 animate-[sos-pulse_3s_ease-out_infinite] rounded-full border border-[var(--sp-success-line)]/50" />
           </span>
           <p className="text-[11px] leading-snug text-[var(--sp-body)]">
-            <span className="font-semibold text-[var(--sp-ink)]">All systems normal.</span> CRK Terminal 3
+            <span className="font-semibold text-[var(--sp-ink)]">All systems normal.</span> CRK Terminal 1
             is operating. Emergency maps and exits are saved for offline use.
           </p>
         </div>

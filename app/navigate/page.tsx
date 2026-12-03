@@ -16,6 +16,11 @@ import {
 } from "@/components/icons";
 import { navGroups, navSpots, type NavGroup, type NavSpot } from "@/lib/data";
 
+/** "Level 1" → "L1", "Level 1 & 3" → "L1–3". */
+function levelChip(level: string) {
+  return level.replace(/^Level\s+/, "L").replace(/\s*&\s*/g, "–");
+}
+
 function SpotParamWatcher({ onSpot }: { onSpot: (id: string) => void }) {
   const params = useSearchParams();
   const spot = params.get("spot");
@@ -55,7 +60,7 @@ export default function NavigatePage() {
         <SpotParamWatcher onSpot={openSpot} />
       </Suspense>
 
-      <Header title="Navigate" subtitle="Terminal 3 wayfinding" right="settings" />
+      <Header title="Navigate" subtitle="Terminal 1 wayfinding" right="settings" />
 
       <div className="space-y-3 px-4 pt-4">
         <div className="rounded-2xl border border-[var(--sp-success-line)]/30 bg-[var(--sp-success-fill)]/10 p-3.5">
@@ -115,7 +120,7 @@ export default function NavigatePage() {
               className="card flex w-full items-center gap-3 rounded-2xl p-3.5 text-left active:scale-[.99]"
             >
               <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[var(--sp-chip)] font-display text-[13px] font-bold text-[var(--sp-on-chip)]">
-                {spot.group === "Gates" ? spot.name.replace("Gate ", "") : spot.level.replace("Level ", "L")}
+                {spot.group === "Gates" ? spot.name.replace("Gate ", "") : levelChip(spot.level)}
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block truncate font-display text-[17px] uppercase tracking-[0.06em] text-[var(--sp-ink)]">
