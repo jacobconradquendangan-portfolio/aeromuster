@@ -7,7 +7,7 @@ import Header from "@/components/header";
 import {
   AlertTriangle,
   CheckIcon,
-  EvacuationGlyph,
+  LogoutIcon,
   MapPinIcon,
   RouteIcon,
   ShieldCheckIcon,
@@ -146,8 +146,8 @@ export default function AlertDetailPage() {
 
         <div className="grid grid-cols-2 gap-2.5">
           <Link href="/evacuation" className="card rounded-2xl p-3.5 active:scale-[.99]">
-            <span className="tile grid h-10 w-10 place-items-center rounded-xl">
-              <EvacuationGlyph className="h-8 w-8" />
+            <span className="tile grid h-10 w-10 place-items-center rounded-xl text-[var(--sp-brand)]">
+              <LogoutIcon className="h-5 w-5" />
             </span>
             <span className="mt-2 block font-display text-base uppercase tracking-[0.06em] text-[var(--sp-ink)]">
               Evacuation

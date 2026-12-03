@@ -250,10 +250,12 @@ export function NavigateGlyph({ className = "h-14 w-14" }: { className?: string 
   return (
     <svg viewBox="0 0 64 64" aria-hidden className={className}>
       {glyphTile}
-      <path d="M21 45c0-8 4.5-11 11-11s10-2.6 10-9" {...glyphLine} strokeDasharray="0.1 7" />
-      <circle cx="21" cy="45" r="3.6" fill="#f5e7e7" />
-      <circle cx="42" cy="19" r="7" {...glyphLine} />
-      <circle cx="42" cy="19" r="2.2" fill="#f5e7e7" />
+      <g transform="translate(-1.2 1.7)">
+        <path d="M21 45c0-8 4.5-11 11-11s10-2.6 10-9" {...glyphLine} strokeDasharray="0.1 7" />
+        <circle cx="21" cy="45" r="3.6" fill="#f5e7e7" />
+        <circle cx="42" cy="19" r="7" {...glyphLine} />
+        <circle cx="42" cy="19" r="2.2" fill="#f5e7e7" />
+      </g>
     </svg>
   );
 }
@@ -262,10 +264,12 @@ export function EvacuationGlyph({ className = "h-14 w-14" }: { className?: strin
   return (
     <svg viewBox="0 0 64 64" aria-hidden className={className}>
       {glyphTile}
-      <rect x="17" y="15" width="17" height="34" rx="3" {...glyphLine} />
-      <circle cx="26" cy="32" r="1.6" fill="#f5e7e7" />
-      <path d="M40 32h9" {...glyphLine} />
-      <path d="m44.5 26.5 5.5 5.5-5.5 5.5" {...glyphLine} />
+      <g transform="translate(-2.1 0)">
+        <rect x="17" y="15" width="17" height="34" rx="3" {...glyphLine} />
+        <circle cx="26" cy="32" r="1.6" fill="#f5e7e7" />
+        <path d="M40 32h9" {...glyphLine} />
+        <path d="m44.5 26.5 5.5 5.5-5.5 5.5" {...glyphLine} />
+      </g>
     </svg>
   );
 }
@@ -274,10 +278,12 @@ export function ServicesGlyph({ className = "h-14 w-14" }: { className?: string 
   return (
     <svg viewBox="0 0 64 64" aria-hidden className={className}>
       {glyphTile}
-      <path d="M19 34v-2.5a13 13 0 0 1 26 0V34" {...glyphLine} />
-      <rect x="15" y="32" width="8" height="12" rx="4" fill="#f5e7e7" />
-      <rect x="41" y="32" width="8" height="12" rx="4" fill="#f5e7e7" />
-      <path d="M45 44c0 4-3.4 6-7.4 6H34" {...glyphLine} />
+      <g transform="translate(0 -2.3)">
+        <path d="M19 34v-2.5a13 13 0 0 1 26 0V34" {...glyphLine} />
+        <rect x="15" y="32" width="8" height="12" rx="4" fill="#f5e7e7" />
+        <rect x="41" y="32" width="8" height="12" rx="4" fill="#f5e7e7" />
+        <path d="M45 44c0 4-3.4 6-7.4 6H34" {...glyphLine} />
+      </g>
     </svg>
   );
 }
@@ -286,8 +292,10 @@ export function RecoveryGlyph({ className = "h-14 w-14" }: { className?: string 
   return (
     <svg viewBox="0 0 64 64" aria-hidden className={className}>
       {glyphTile}
-      <path d="M32 13.5 45.5 18v10.4c0 8.6-5.6 14.9-13.5 18.1-7.9-3.2-13.5-9.5-13.5-18.1V18L32 13.5Z" {...glyphLine} />
-      <path d="m25.5 31.5 4.8 4.8 8.6-9.4" {...glyphLine} strokeWidth={3.6} />
+      <g transform="translate(0 2)">
+        <path d="M32 13.5 45.5 18v10.4c0 8.6-5.6 14.9-13.5 18.1-7.9-3.2-13.5-9.5-13.5-18.1V18L32 13.5Z" {...glyphLine} />
+        <path d="m25.5 31.5 4.8 4.8 8.6-9.4" {...glyphLine} strokeWidth={3.6} />
+      </g>
     </svg>
   );
 }
