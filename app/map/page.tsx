@@ -128,7 +128,7 @@ export default function MapPage() {
   }, [zoom, floor.aspect]);
 
   const onPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
-    if (event.pointerType !== "mouse" || event.button !== 0) return;
+    if (zoom <= 1 || event.pointerType !== "mouse" || event.button !== 0) return;
     if ((event.target as HTMLElement).closest("button")) return;
     const el = scrollerRef.current;
     if (!el) return;
@@ -204,7 +204,7 @@ export default function MapPage() {
             onPointerCancel={endDrag}
             style={{ aspectRatio: "1000 / 640" }}
             className={`no-scrollbar overflow-auto overscroll-contain ${
-              dragging ? "cursor-grabbing" : "cursor-grab"
+              zoom > 1 ? (dragging ? "cursor-grabbing" : "cursor-grab") : "cursor-default"
             }`}
           >
             <div style={{ width: `${zoom * 100}%`, minWidth: "100%" }}>
