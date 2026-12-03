@@ -8,7 +8,9 @@ import {
   useMemo,
   useRef,
   useState,
+  type Dispatch,
   type ReactNode,
+  type SetStateAction,
 } from "react";
 import {
   alertKinds,
@@ -34,6 +36,21 @@ import {
 } from "@/lib/profile-storage";
 
 type Settings = { alerts: boolean; largeText: boolean };
+
+export type ChatTranscriptMessage = {
+  id: number;
+  from: "bot" | "user";
+  text: string;
+  sections?: { label: string; text: string }[];
+  links?: { href: string; label: string }[];
+  suggestions?: string[];
+  showCommands?: boolean;
+};
+
+type ChatTranscriptState = {
+  messages: ChatTranscriptMessage[];
+  setMessages: Dispatch<SetStateAction<ChatTranscriptMessage[]>>;
+};
 
 export type Theme = "light" | "dark";
 
@@ -320,6 +337,7 @@ type AppState = {
 };
 
 const AppContext = createContext<AppState | null>(null);
+const ChatTranscriptContext = createContext<ChatTranscriptState | null>(null);
 
 const defaultSettings: Settings = { alerts: true, largeText: false };
 
@@ -339,6 +357,7 @@ function reference(): string {
 }
 
 export function AppProvider({ children }: { children: ReactNode }) {
+  const [chatMessages, setChatMessages] = useState<ChatTranscriptMessage[]>([]);
   const [notices, setNotices] = useState<Notice[]>(initialNotices);
   const [settings, setSettings] = useState<Settings>(defaultSettings);
   const [theme, setTheme] = useState<Theme>("light");
@@ -828,11 +847,28 @@ export function AppProvider({ children }: { children: ReactNode }) {
     ],
   );
 
-  return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
+  const chatTranscript = useMemo(
+    () => ({ messages: chatMessages, setMessages: setChatMessages }),
+    [chatMessages],
+  );
+
+  return (
+    <AppContext.Provider value={value}>
+      <ChatTranscriptContext.Provider value={chatTranscript}>
+        {children}
+      </ChatTranscriptContext.Provider>
+    </AppContext.Provider>
+  );
 }
 
 export function useApp() {
   const context = useContext(AppContext);
   if (!context) throw new Error("useApp must be used inside AppProvider");
+  return context;
+}
+
+export function useChatTranscript() {
+  const context = useContext(ChatTranscriptContext);
+  if (!context) throw new Error("useChatTranscript must be used inside AppProvider");
   return context;
 }

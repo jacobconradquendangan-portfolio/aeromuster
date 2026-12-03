@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Sheet from "@/components/sheet";
 import { AlertTriangle, ArrowLeftIcon, PlusIcon, RobotIcon, SendIcon } from "@/components/icons";
 import {
@@ -12,7 +12,7 @@ import {
   navSpots,
   type FloorId,
 } from "@/lib/data";
-import { useApp } from "@/lib/app-context";
+import { useApp, useChatTranscript, type ChatTranscriptMessage } from "@/lib/app-context";
 
 type ChatLink = { href: string; label: string };
 
@@ -31,15 +31,6 @@ type ChatCommand = {
 
 type ChatCommandGroup = { label: string; commands: ChatCommand[] };
 
-type Message = {
-  id: number;
-  from: "bot" | "user";
-  text: string;
-  sections?: ChatSection[];
-  links?: ChatLink[];
-  suggestions?: string[];
-  showCommands?: boolean;
-};
 type Intent = {
   id: string;
   patterns: RegExp[];
@@ -556,6 +547,26 @@ function numberList(slugs: string[]): string {
     .join(" · ");
 }
 
+function carParkAnswer(): Omit<Intent, "id" | "patterns"> {
+  const spot = navSpots.find((item) => item.id === "parking");
+  if (!spot) {
+    return {
+      reply: "Car park directions aren't available in the offline guide. Open Navigate to browse destinations.",
+      links: [navLink],
+    };
+  }
+
+  return {
+    reply: `${spot.name} is on ${spot.level}, ${spot.landmark.toLowerCase()} (${spot.walk}).`,
+    sections: spot.directions.map((direction, index) => ({
+      label: `Step ${index + 1}`,
+      text: direction,
+    })),
+    links: [{ href: `/navigate?spot=${spot.id}`, label: "Open car park directions" }],
+    suggestions: ["Facilities", "Transport bay", "Nearest exit"],
+  };
+}
+
 const SOS_SUGGESTIONS = ["Medical help", "Evacuation steps", "Hotlines"];
 
 const intents: Intent[] = [
@@ -860,7 +871,7 @@ function pickIntent(input: string): Intent | null {
   return best;
 }
 
-function initialMessage(displayName: string): Message {
+function initialMessage(displayName: string): ChatTranscriptMessage {
   const greeting = displayName ? `Hi ${displayName}` : "Hello";
   return {
     id: 0,
@@ -914,17 +925,27 @@ function ChatSheet({
   onClose: () => void;
   displayName: string;
 }) {
-  const [messages, setMessages] = useState<Message[]>([initialMessage(displayName)]);
+  const { messages: transcript, setMessages: setTranscript } = useChatTranscript();
+  const messages = useMemo(
+    () => (transcript.length > 0 ? transcript : [initialMessage(displayName)]),
+    [displayName, transcript],
+  );
   const [value, setValue] = useState("");
   const [thinking, setThinking] = useState(false);
   const [commandMenuOpen, setCommandMenuOpen] = useState(false);
   const [quickPromptsVisible, setQuickPromptsVisible] = useState(true);
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
-  const nextId = useRef(1);
+  const nextId = useRef(
+    messages.reduce((next, message) => Math.max(next, message.id + 1), 1),
+  );
   const lastIntent = useRef<Intent | null>(null);
   const timers = useRef<number[]>([]);
   const pendingExitLanguage = useRef<"en" | "tl" | null>(null);
+
+  useEffect(() => {
+    if (transcript.length === 0) setTranscript([initialMessage(displayName)]);
+  }, [displayName, setTranscript, transcript.length]);
 
   useEffect(() => {
     if (!open) return;
@@ -1073,6 +1094,11 @@ function ChatSheet({
       };
     }
 
+    if (/\bcar\s*park\b|\bparking\b/.test(input)) {
+      lastIntent.current = null;
+      return carParkAnswer();
+    }
+
     if (allGatesPattern.some((pattern) => pattern.test(input))) {
       lastIntent.current = null;
       return {
@@ -1125,13 +1151,13 @@ function ChatSheet({
 
     setValue("");
     setCommandMenuOpen(false);
-    setMessages((current) => [...current, { id: nextId.current++, from: "user", text }]);
+    setTranscript((current) => [...current, { id: nextId.current++, from: "user", text }]);
     setThinking(true);
 
     const result = respond(text);
     const delay = Math.min(1100, 420 + result.reply.length * 5);
     const timer = window.setTimeout(() => {
-      setMessages((current) => [
+      setTranscript((current) => [
         ...current,
         {
           id: nextId.current++,
@@ -1157,7 +1183,8 @@ function ChatSheet({
     setValue("");
     setCommandMenuOpen(false);
     setQuickPromptsVisible(true);
-    setMessages([initialMessage(displayName)]);
+    nextId.current = 1;
+    setTranscript([initialMessage(displayName)]);
   }
 
   function completeCommand(command: ChatCommand) {
