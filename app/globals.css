@@ -159,12 +159,14 @@ html:not(.theme-dark) .app-artwork {
   border-bottom: 0;
 }
 
-/* Emergency map frame: keep the light palette soft, dark mode keeps its depth. */
-.plan-frame {
+/* Map frames: light mode stays flat and soft, dark mode keeps its depth. */
+.plan-frame,
+.explore-frame {
   box-shadow: 0 10px 22px -20px rgba(72, 32, 24, 0.35);
 }
 
-.theme-dark .plan-frame {
+.theme-dark .plan-frame,
+.theme-dark .explore-frame {
   box-shadow: 0 20px 50px -24px rgba(0, 0, 0, 0.95);
 }
 
