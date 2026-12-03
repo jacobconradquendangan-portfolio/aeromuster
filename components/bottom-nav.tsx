@@ -18,18 +18,28 @@ const links = [
 export default function BottomNav() {
   const pathname = usePathname();
   const { unread, alertStateReady, openSos } = useApp();
+  const activeIndex = links.findIndex((item) => item?.href === pathname);
 
   return (
     <>
       <nav
         aria-label="Main navigation"
-        className="fixed bottom-0 left-1/2 z-40 w-full max-w-[440px] -translate-x-1/2 border-t border-[var(--sp-brand-line-strong)]/25 bg-[var(--sp-bg)]/95 px-1 pb-[calc(env(safe-area-inset-bottom)+6px)] pt-2 backdrop-blur-md"
+        className="fixed bottom-0 left-1/2 z-40 w-full max-w-[440px] -translate-x-1/2 rounded-t-2xl border-t border-[var(--sp-line)] bg-[var(--sp-bg)]/95 px-2 pb-[calc(env(safe-area-inset-bottom)+6px)] pt-2 shadow-[0_-8px_24px_rgba(36,16,16,.14)] backdrop-blur-xl"
       >
-        <div className="grid grid-cols-5 items-end">
-          {links.map((item, index) => {
+        <div className="relative grid min-h-[54px] grid-cols-5 items-end">
+          {activeIndex >= 0 && (
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute -top-2 left-0 z-0 flex w-1/5 justify-center transition-transform duration-300 ease-out motion-reduce:transition-none"
+              style={{ transform: `translateX(${activeIndex * 100}%)` }}
+            >
+              <span className="h-[3px] w-8 rounded-full bg-[var(--sp-brand-fill)]" />
+            </span>
+          )}
+          {links.map((item) => {
             if (!item) {
               return (
-                <div key="sos-slot" className="relative h-full">
+                <div key="sos-slot" className="relative z-20 h-full">
                   <button
                     type="button"
                     onClick={() => {
@@ -37,7 +47,7 @@ export default function BottomNav() {
                       openSos();
                     }}
                     aria-label="Send an emergency assistance request"
-                    className="fab-ring absolute -top-[52px] left-1/2 grid h-[76px] w-[76px] -translate-x-1/2 place-items-center rounded-full border border-[var(--sp-line-strong)] active:scale-95"
+                    className="fab-ring absolute -top-[52px] left-1/2 grid h-[76px] w-[76px] -translate-x-1/2 place-items-center rounded-full border border-[var(--sp-line-strong)] transition-transform duration-200 ease-out hover:-translate-y-0.5 active:scale-95 motion-reduce:transition-none"
                   >
                     <span className="absolute inset-0 animate-[sos-pulse_2.6s_ease-out_infinite] rounded-full bg-[var(--sp-brand-fill)]/40" />
                     <span className="fab-glow relative grid h-[58px] w-[58px] place-items-center rounded-full">
@@ -55,12 +65,20 @@ export default function BottomNav() {
                 key={item.href}
                 href={item.href}
                 aria-current={active ? "page" : undefined}
-                className={`relative flex flex-col items-center gap-1 rounded-xl pb-1 pt-1.5 transition-colors ${
+                className={`relative z-10 flex flex-col items-center gap-1 rounded-xl pb-1 pt-1.5 transition-colors duration-200 motion-reduce:transition-none ${
                   active ? "text-[var(--sp-brand-ink)]" : "text-[var(--sp-body)]"
                 }`}
               >
-                <span className="relative">
-                  <Icon className="h-[26px] w-[26px]" />
+                <span
+                  className={`relative grid h-9 w-10 place-items-center rounded-full transition-colors duration-200 motion-reduce:transition-none ${
+                    active ? "bg-[var(--sp-brand-fill)]/10" : ""
+                  }`}
+                >
+                  <Icon
+                    className={`h-[26px] w-[26px] ${
+                      active ? "animate-[nav-settle_.28s_ease-out]" : ""
+                    }`}
+                  />
                   {item.href === "/notifications" && alertStateReady && unread > 0 && (
                     <span className="absolute -right-1.5 -top-1 grid h-[15px] min-w-[15px] place-items-center rounded-full bg-[var(--sp-brand-fill)] px-1 text-[9px] font-bold leading-none text-[var(--sp-on-brand)] ring-2 ring-[var(--sp-bg)]">
                       {unread}
@@ -70,9 +88,6 @@ export default function BottomNav() {
                 <span className="font-display text-[12px] uppercase leading-none tracking-[0.06em]">
                   {item.label}
                 </span>
-                {active && index !== 0 && (
-                  <span className="absolute -top-px h-[2px] w-8 rounded-full bg-[var(--sp-brand-fill)]" />
-                )}
               </Link>
             );
           })}

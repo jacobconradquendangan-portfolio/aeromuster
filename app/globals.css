@@ -281,6 +281,18 @@ html:not(.theme-dark) .app-artwork {
   }
 }
 
+@keyframes nav-settle {
+  0% {
+    transform: translateY(2px) scale(0.92);
+  }
+  70% {
+    transform: translateY(-1px) scale(1.06);
+  }
+  100% {
+    transform: translateY(0) scale(1);
+  }
+}
+
 @keyframes spin {
   to {
     transform: rotate(360deg);
