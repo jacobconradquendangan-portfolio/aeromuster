@@ -26,7 +26,7 @@ export default function NotificationsPage() {
           <img
             src="/img/crk-hero.jpg"
             alt="Clark International Airport façade"
-            className="h-[132px] w-full object-cover"
+            className="block h-auto w-full"
           />
         </div>
 

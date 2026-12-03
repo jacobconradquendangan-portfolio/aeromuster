@@ -1,5 +1,5 @@
 /* SafePass offline cache — safety content only, no personal data. */
-const CACHE = "safepass-offline-v8";
+const CACHE = "safepass-offline-v9";
 const PRECACHE = [
   "/",
   "/map",
