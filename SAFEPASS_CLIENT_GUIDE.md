@@ -169,7 +169,7 @@ Responses may include short topic cards, links to relevant screens, and suggeste
 
 The offline assistant can help with:
 
-- **App help:** explain SafePass features, give a step-by-step tutorial, and direct users to settings or screens.
+- **App help:** explain SafePass features and the Home, Explore, and Navigate screens, give a step-by-step tutorial, and direct users to settings or screens.
 - **Gates and wayfinding:** list gates by level, answer supported gate-number questions, and link to Navigate or the map.
 - **Exits:** ask which level the user is on, show marked exits for Levels 1 & 2 or Level 3, and link to that plan. It does not claim to know which exit is nearest without the user's location.
 - **Fire equipment:** identify fire-extinguisher markers by floor, using “fire extinguisher,” “pamatay-sunog,” and “estintor,” and link to the relevant map.

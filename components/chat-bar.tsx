@@ -394,6 +394,9 @@ const tagalogReplies: Record<string, string> = {
   bye: "Ingat. Nariyan pa rin ang Emergency Map, Evacuation steps at Services kung kailangan mo.",
   capabilities: "Offline safety guide ito para sa gates, evacuation, pasilidad, hotlines at recovery. Hindi ako nakakakita ng live flights o CCTV at hindi ako real operator.",
   gate: "Para sa direksyon, piliin ang gate o destination sa Navigate. Ipinapakita ng Emergency Map ang exits ayon sa level.",
+  navigation: "Gamitin ang Navigate para maghanap ng gate o pasilidad, pumili ng destination at makita ang walking directions. Hindi ito evacuation route.",
+  explore: "Ipinapakita ng Explore ang mga lugar sa terminal bilang mga pin. I-tap ang pin para makita ang detalye; kailangan ng internet ang base map.",
+  home: "Ang Home ang panimulang screen. Makikita rito ang airport notices at mabilis na links papunta sa Emergency Map, Navigate, Evacuation, Services at Recovery Plan.",
 };
 
 const tagalogFollowUps: Record<string, string> = {
@@ -755,6 +758,42 @@ const intents: Intent[] = [
     ],
     links: [mapLink, servicesLink],
     suggestions: ["App tutorial", "All gates", "Nearest exit", "Hotlines"],
+  },
+  {
+    id: "navigation",
+    patterns: [/\bnavigation\b/, /\bnavigate\b/, /\bwayfinding\b/, /\bfind (?:a )?way\b/],
+    reply:
+      "Navigate lets you search gates and facilities, choose a destination, and view walking directions. These are routine directions, not an evacuation route.",
+    links: [navLink, mapLink],
+    suggestions: ["Explore terminal", "All gates", "Nearest exit"],
+  },
+  {
+    id: "explore",
+    patterns: [/\bexplore\b/, /\bbrowse (?:the )?terminal\b/],
+    reply:
+      "Explore shows terminal places as map pins. Tap a pin for details; the base map needs an internet connection. Use Navigate for walking directions.",
+    links: [exploreLink, navLink],
+    suggestions: ["Navigate", "Emergency Map", "Home"],
+  },
+  {
+    id: "home",
+    patterns: [/\bhome\b/, /\bhomepage\b/, /\bhome screen\b/, /\bhome page\b/],
+    reply:
+      "Home is your starting screen. It shows airport notices and quick links to the Emergency Map, Navigate, Evacuation, Services, and Recovery Plan.",
+    links: [homeLink, navLink],
+    suggestions: ["Explore terminal", "App features", "Emergency Map"],
+  },
+  {
+    id: "profile",
+    patterns: [
+      /\bprofile\b/,
+      /\bmy account\b/,
+      /\bwhere (?:is|can i find)\b[^.?!]*\bprofile\b/,
+    ],
+    reply:
+      "Your Profile holds your saved emergency contact and requests. Tap the profile icon in the Home header, or open it below.",
+    links: [profileLink],
+    suggestions: ["Settings", "App features"],
   },
   {
     id: "gate",
