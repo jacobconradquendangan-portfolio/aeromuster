@@ -5,3 +5,4 @@ next-env.d.ts
 *.tsbuildinfo
 .DS_Store
 /safepass research.pdf
+/SAFEPASS_APP_GUIDE.docx
