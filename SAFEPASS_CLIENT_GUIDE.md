@@ -161,6 +161,8 @@ Publishing updates the alert list, Notifications list, unread badge, category la
 
 Open the assistant from the **Ask SafePass** bar or robot button on supported screens. Ask a question in natural language, choose a quick prompt, or type a slash command. The first screen offers SOS, evacuation, all gates, app features, app tutorial, nearest exit, medical help, and lost baggage. The **Commands** button opens a grouped command menu; typing `/` also shows command suggestions.
 
+To see the six-step walkthrough in chat, tap **App tutorial**, type `tutorial`, or enter `/tutorial` (also `/tour`). This text walkthrough is separate from the first-visit visual onboarding tour.
+
 Responses may include short topic cards, links to relevant screens, and suggested follow-up questions. **New chat** clears the current conversation. `/help` and `/commands` show the command list as tappable cards.
 
 ### Chatbot topics and tasks

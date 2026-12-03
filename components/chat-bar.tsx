@@ -644,6 +644,7 @@ const intents: Intent[] = [
   {
     id: "tutorial",
     patterns: [
+      /\b(?:tutorial|tour|walkthrough)\b/,
       /\b(?:app|safepass)\s+(?:features?|screens?)\s+(?:flow|tour|tutorial)\b/,
       /\b(?:app|safepass)\s+(?:tutorial|tour)\b/,
       /how (?:do|can) i use (?:the )?(?:app|safepass)\b/,
@@ -940,6 +941,7 @@ function ChatSheet({
     }
 
     const commandMatch = input.match(/^\/([a-z-]+)(?:\s+(.*))?$/);
+    let requestedTutorial = false;
     if (commandMatch) {
       const commandName = `/${commandMatch[1]}`;
       const argument = commandMatch[2]?.trim();
@@ -962,6 +964,8 @@ function ChatSheet({
           suggestions: ["/help"],
         };
       }
+
+      requestedTutorial = commandName === "/tutorial" || commandName === "/tour";
 
       if (commandName === "/gate") {
         const gateNumber = argument?.match(/^\d{1,2}$/)?.[0];
@@ -1058,7 +1062,9 @@ function ChatSheet({
       };
     }
 
-    const matchedIntent = pickIntent(input);
+    const matchedIntent = requestedTutorial
+      ? intents.find((intent) => intent.id === "tutorial") ?? null
+      : pickIntent(input);
     if (!matchedIntent) {
       lastIntent.current = null;
       return inTagalog
