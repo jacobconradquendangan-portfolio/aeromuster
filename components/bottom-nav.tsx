@@ -50,8 +50,8 @@ export default function BottomNav() {
                     className="fab-ring absolute -top-[52px] left-1/2 grid h-[76px] w-[76px] -translate-x-1/2 place-items-center rounded-full border border-[var(--sp-line-strong)] transition-transform duration-200 ease-out hover:-translate-y-0.5 active:scale-95 motion-reduce:transition-none"
                   >
                     <span className="absolute inset-0 animate-[sos-pulse_2.6s_ease-out_infinite] rounded-full bg-[var(--sp-brand-fill)]/40" />
-                    <span className="fab-glow relative grid h-[58px] w-[58px] place-items-center rounded-full">
-                      <AlertTriangle className="h-8 w-8 text-[var(--sp-ink)]" />
+                    <span className="fab-glow relative flex h-[58px] w-[58px] items-center justify-center rounded-full">
+                      <AlertTriangle className="block h-8 w-8 shrink-0 text-[var(--sp-on-brand)]" />
                     </span>
                   </button>
                 </div>
